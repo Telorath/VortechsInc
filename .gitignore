@@ -42,3 +42,4 @@ repo/
 *.log
 .local-mods/
 .local-server/
+artifacts/

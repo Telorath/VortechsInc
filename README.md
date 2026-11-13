@@ -48,3 +48,15 @@ python tools\generate_resources.py
 ```
 
 See [design and architecture](docs/DESIGN.md) and [verification status](docs/VERIFICATION.md) for milestone acceptance and outstanding human checks.
+
+## Local progress builds
+
+Commit changes before archiving a preview. Each preview goes into a new folder under ignored `artifacts/`, which survives `gradlew clean`. The folder contains a JAR named with its source commit, SHA-256 checksum, build metadata, source ZIP, and play instructions.
+
+```powershell
+.\tools\build-preview.ps1 -Label preview.1 -Verify
+# Include the pinned external-power integration test:
+.\tools\build-preview.ps1 -Label preview.1 -Integration
+```
+
+Keep milestone checkpoints tagged in Git and develop subsequent changes on feature branches. These are local snapshots; no remote backup or publishing is configured.
