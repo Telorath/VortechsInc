@@ -1,0 +1,10 @@
+{
+  "itemGroup.vortechsinc": "Vortechs Inc",
+  "item.vortechsinc.red_copper_blend": "Red Copper Blend",
+  "item.vortechsinc.red_copper_ingot": "Red Copper Ingot",
+  "block.vortechsinc.electric_furnace": "Electric Furnace",
+  "screen.vortechsinc.status.0": "Idle",
+  "screen.vortechsinc.status.1": "Smelting \u00b7 20 FE/t",
+  "screen.vortechsinc.status.2": "Output blocked",
+  "screen.vortechsinc.status.3": "Insufficient power"
+}

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {"item": "minecraft:gravel"},
+  "result": {"id": "minecraft:flint", "count": 2},
+  "experience": 1.0,
+  "cookingtime": 5
+}

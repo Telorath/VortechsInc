@@ -1,0 +1,81 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Test classes and fixtures are available in development, never included in the release JAR.
+sourceSets {
+    gameTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+    integrationTest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run/gametest')
+        }
+        configureEach {
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.gameTest)
+            if (project.hasProperty('integration')) sourceSet(sourceSets.integrationTest)
+        }
+    }
+}
+
+configurations { runtimeClasspath.extendsFrom localRuntime }
+dependencies {
+    if (project.hasProperty('integration')) {
+        def integrationFiles = ['Mekanism-1.21.1-10.7.19.85.jar', 'MekanismGenerators-1.21.1-10.7.19.85.jar'].collect { file(".local-mods/$it") }
+        if (integrationFiles.any { !it.exists() }) throw new GradleException('Run tools/fetch-integration-mods.ps1 before using -Pintegration')
+        localRuntime files(integrationFiles)
+    }
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var properties = [minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+                      neo_version: neo_version, loader_version_range: loader_version_range, mod_id: mod_id,
+                      mod_name: mod_name, mod_license: mod_license, mod_version: mod_version]
+    inputs.properties properties
+    expand properties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.withType(Jar).configureEach {
+    includeEmptyDirs = false
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+idea { module { downloadSources = true; downloadJavadoc = true } }
