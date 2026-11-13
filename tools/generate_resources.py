@@ -63,3 +63,6 @@ for name,recipe in recipes.items():
  item='minecraft:copper_ingot' if name=='red_copper_blend' else 'vortechsinc:red_copper_ingot' if name=='electric_furnace' else 'vortechsinc:red_copper_blend'
  write(f'data/vortechsinc/advancement/recipes/{name}.json',{'parent':'minecraft:recipes/root','criteria':{'has_ingredient':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':[item]}]}}},'requirements':[['has_ingredient']],'rewards':{'recipes':['vortechsinc:'+name]}})
 write('data/vortechsinc/loot_table/blocks/electric_furnace.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'vortechsinc:electric_furnace'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+
+from generate_power_resources import generate
+generate(write, texture, lang)

@@ -6,5 +6,14 @@
   "screen.vortechsinc.status.0": "Idle",
   "screen.vortechsinc.status.1": "Smelting \u00b7 20 FE/t",
   "screen.vortechsinc.status.2": "Output blocked",
-  "screen.vortechsinc.status.3": "Insufficient power"
+  "screen.vortechsinc.status.3": "Insufficient power",
+  "block.vortechsinc.fuel_generator": "Fuel Generator",
+  "block.vortechsinc.red_copper_cable": "Red Copper Cable",
+  "screen.vortechsinc.fuel": "Fuel",
+  "screen.vortechsinc.remainder": "Return",
+  "screen.vortechsinc.burn_remaining": "%s fuel ticks remaining",
+  "screen.vortechsinc.generator.0": "Needs fuel",
+  "screen.vortechsinc.generator.1": "Generating - 40 FE/t",
+  "screen.vortechsinc.generator.2": "Buffer full - paused",
+  "screen.vortechsinc.generator.3": "Return slot blocked"
 }

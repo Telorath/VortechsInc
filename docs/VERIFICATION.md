@@ -1,39 +1,53 @@
-# v0.1 verification
+# v0.2 verification - early power
 
-Implementation and automated verification completed November 12, 2026. This is a **human-review build**, not a claim that every playtest scenario has been exercised.
+This is a **human-review preview** for Minecraft 1.21.1 / NeoForge 21.1.265. It adds self-contained generation and transport while preserving the v0.1 furnace and material progression. See [the v0.1 report](VERIFICATION-v0.1.md) for historical evidence.
 
 ## Automated evidence
 
-- `gradlew.bat build runGameTestServer`: successful build and **9 required GameTests passed** with Vortechs Inc and NeoForge only.
-- `gradlew.bat runGameTestServer -Pintegration`: **10 required GameTests passed**, including a real Mekanism Heat Generator burning coal and powering the furnace through Basic Universal Cable. Both optional mods are pinned to 10.7.19.85 and their downloaded JARs were verified against Modrinth SHA-512 hashes.
-- `gradlew.bat runClient`: Java 21 client launched with the pinned NeoForge version, registered client code, loaded the generated assets, and completed atlas creation without mod/asset errors. Minecraft emits its existing translucent shader sampler warning.
-- Release JAR inspection: machine classes, metadata, all six original textures, recipes, loot and tags included; GameTests, custom test recipe, test structure, and template example content excluded.
-- Source review covered inventory mutation, sided access, capability simulation, recipe matching, component-aware output stacking, client/server separation, XP accounting, persistence, and per-tick FE receive budgeting. A status-label overlap identified during coordinate review was corrected; graphical inspection remains outstanding.
+- `gradlew.bat build runGameTestServer`: build passed; **23 required GameTests passed** with only Vortechs Inc and NeoForge.
+- `gradlew.bat runGameTestServer -Pintegration`: **27 required GameTests passed** with SHA-512-verified Mekanism and Mekanism Generators 10.7.19.85.
+- The base suite retains all nine v0.1 regression tests and adds fourteen power tests. End-to-end generation tests use actual world ticks and fuel, without seeding energy into the furnace.
+- `gradlew.bat runClient`: the v0.2 client registered both machine screens and loaded generator/cable assets without mod/model errors. Existing Minecraft sound/shader warnings remain unrelated. Windows screenshot capture still times out; graphical inspection was not completed.
+- Release JAR contents inspected: generator, cable and furnace classes/resources present; GameTests, custom test recipes/structures, and example template content absent. Resource generation reproduces identical outputs.
+- Coordinator source review covered source/consumer energy accounting, simulation, shared per-tick limits, container-fuel remainders, full-buffer pause, saved burn time, loaded-only traversal, removed capability references, network merging, recursion guards, and connection geometry. Consumer ordering was made independent of the entry cable to avoid source-dependent priority.
 
-The nine base tests cover:
+## Power test coverage
 
-1. Blend and machine crafting, smelting/blasting times and output, alloy XP, and the common ingot tag.
-2. Exact 100-tick smelting, 20 FE/t expenditure, and input/output counts.
-3. No-power, incompatible-output, and full-output pauses; resume; different-recipe and invalid-input resets.
-4. FE and item capabilities on all six faces; simulation without mutation; rejected input/output operations; capacity and idle behavior.
-5. Saved inventory, FE, partial progress, recipe identity and XP counts; resumed processing; destruction drops and XP orbs.
-6. Real hopper insertion and output extraction.
-7. A development datapack recipe with an odd five-tick cooking duration and a two-item output; rounding to three ticks; less than 20 FE cannot process.
-8. Two fake-player menus sharing authoritative inventory; shift-click input/output; XP claim cleared once. This is not a two-network-client test.
-9. Shared 200 FE/t receive limit across faces/calls, read-only simulation, and receive-budget reset on the next world tick.
+1. Coal starts 1,600 burn ticks and generates 40 FE/t; 500 ticks fill the 20,000-FE buffer. Full buffers conserve remaining burn time and unconsumed fuel; draining resumes generation.
+2. Nonfuel rejection, lava-bucket fuel, exactly one returned bucket, and blocked-return-slot protection.
+3. Saved generator inventory, energy and burn time; resume without consuming another fuel; inventory drops on destruction.
+4. Generator output-only capabilities on all faces; simulation without mutation; shared 200-FE/t extraction limit and next-tick reset.
+5. Actual coal-fed generator -> three cables -> furnace, producing an iron ingot.
+6. One generator supplying two furnace branches, both producing output.
+7. Cable-loop traversal, no stored FE, simulated routing without mutation, shared network transfer limit across entry ports, and next-tick reset.
+8. Broken cable stops transport; replacement reconnects; stale removed cable capability rejects transfer.
+9. Generator recipe and six-cable crafting yield.
+10. Hopper fueling.
+11. Two generators on one network conserve FE and share one transfer budget.
+12. Joining two networks retains their already-spent transfer budgets.
+13. Generator menu shift-clicking and sided/container-return automation, including simulated extraction.
+14. Cable arms connect and retract when neighboring cable/generator blocks change.
+
+Four external integration tests verify:
+
+- Mekanism Heat Generator -> Basic Universal Cable -> our furnace (v0.1 regression).
+- Mekanism Heat Generator -> Red Copper Cable -> our furnace.
+- Our Fuel Generator -> Basic Universal Cable -> our furnace.
+- Our Fuel Generator -> Red Copper Cable -> Mekanism Basic Energy Cube, using its normal item-provided placement components to initialize side settings.
 
 ## Human acceptance still required
 
-- Inspect textures, placement orientation, active glow, screen layout, tooltips, and status labels in-game. Windows screenshot capture repeatedly timed out, including after raising the test window, so these could not be visually verified here.
-- Complete the progression in survival using acquired ingredients, a vanilla furnace, and the documented external FE setup.
-- Connect two real clients to a normal dedicated server; open the same furnace and check slot/progress/energy synchronization and concurrent clicks.
-- Unload/reload an actual world chunk and restart a normal world/server while processing. NBT roundtrips and server world saves were tested; the full world lifecycle walkthrough remains unverified.
-- Verify pickaxe recovery versus an incorrect tool, machine orientation after rotating placement, and XP pickup during ordinary play.
+- Inspect actual models, connection arms, active glow, both screens, tooltips, selection boxes and placement orientation in-game.
+- Walk through the complete survival progression, including generator and cable crafting and sustained two-furnace use.
+- Verify normal-world save/restart and real chunk unload/reload across a cable boundary. NBT roundtrips and dedicated GameTest world saves passed; the full normal-world lifecycle was not manually exercised.
+- Test two real connected clients on a normal dedicated server. Fake-player/shared-menu tests do not prove network UI behavior.
+- Verify pickaxe recovery and wrong-tool destruction of generator/cable, and returned-container collection in ordinary gameplay.
+- Stress/performance-test large networks. Routing is bounded at 4,096 connected loaded cable blocks; this is a safety limit, not a benchmark claim.
 
-## Reproduction
+## Reproduction and builds
 
-Use the commands and installation instructions in the root README. Client, ordinary server, and GameTest runs use separate directories under `run/` to prevent shared logs or world locks. A normal dedicated server's EULA must be reviewed and accepted by the user.
+Use the root README for installation, recipes and test commands. Generator/cable power requires no optional mods. Development custom recipes remain excluded from packaged builds.
 
-The development source sets include a gravel-to-flint test recipe; that recipe is **absent from the release JAR**. Use the packaged JAR in a launcher instance for release acceptance.
+`tools/build-preview.ps1 -Label preview.1 -Integration` archives a clean committed source snapshot, JAR, SHA-256 checksum, build metadata and these notes under ignored `artifacts/`. Client, server and GameTest run directories are separate. The user must accept the EULA before a normal dedicated-server run.
 
-LunaTask VTECHMC-0001 through VTECHMC-0004 are handed to Human review with these limitations. Only the user should mark them Done.
+VTECHMC-0005, VTECHMC-0006 and VTECHMC-0007 are handed to Human review after implementation, coordinator review and automated verification. Only the user moves tickets to Done.

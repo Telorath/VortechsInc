@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "vortechsinc:block/fuel_generator_top",
+    "side": "vortechsinc:block/fuel_generator_side",
+    "front": "vortechsinc:block/fuel_generator_front_on"
+  }
+}

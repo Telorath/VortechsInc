@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:ingots/red_copper"
+    }
+  },
+  "result": {
+    "id": "vortechsinc:red_copper_cable",
+    "count": 6
+  }
+}

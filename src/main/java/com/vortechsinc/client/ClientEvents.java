@@ -11,5 +11,6 @@ public final class ClientEvents {
     public ClientEvents(IEventBus bus) { bus.addListener(ClientEvents::screens); }
     private static void screens(RegisterMenuScreensEvent event) {
         event.register(VortechsInc.FURNACE_MENU.get(), ElectricFurnaceScreen::new);
+        event.register(VortechsInc.GENERATOR_MENU.get(), FuelGeneratorScreen::new);
     }
 }

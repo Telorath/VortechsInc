@@ -43,3 +43,4 @@ repo/
 .local-mods/
 .local-server/
 artifacts/
+__pycache__/

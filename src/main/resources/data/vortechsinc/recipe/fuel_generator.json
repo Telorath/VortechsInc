@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RIR",
+    "IFI",
+    "RIR"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:ingots/red_copper"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "result": {
+    "id": "vortechsinc:fuel_generator",
+    "count": 1
+  }
+}
