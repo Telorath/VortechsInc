@@ -65,4 +65,27 @@ public final class IntegrationGameTests {
             h.assertTrue(receiver.getEnergyStored() > 0, "Our generator and cable supply external storage");
         });
     }
+    @GameTest(template = "empty", timeoutTicks = 420)
+    public static void mekanismCubeChargesLoosePowerCell(GameTestHelper h) {
+        BlockPos cube = new BlockPos(3, 2, 3), source = cube.west();
+        h.setBlock(cube, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_energy_cube")));
+        h.getBlockEntity(cube).applyComponentsFromItemStack(h.getBlockState(cube).getBlock().asItem().getDefaultInstance());
+        h.setBlock(source, VortechsInc.GENERATOR.get());
+        com.vortechsinc.power.FuelGeneratorEntity generator = h.getBlockEntity(source);
+        generator.items.setStackInSlot(0, new ItemStack(Items.COAL));
+        // Use the normal GUI slot: cube automation ports need side configuration for item access.
+        final net.minecraft.world.inventory.Slot chargingSlot;
+        try {
+            Object entity = h.getBlockEntity(cube);
+            var slots = (java.util.List<?>) entity.getClass().getMethod("getInventorySlots", Direction.class).invoke(entity, (Direction) null);
+            Object rawChargeSlot = slots.get(1);
+            chargingSlot = (net.minecraft.world.inventory.Slot) rawChargeSlot.getClass().getMethod("createContainerSlot").invoke(rawChargeSlot);
+        } catch (ReflectiveOperationException exception) { throw new RuntimeException("Cannot access external charger's GUI slot", exception); }
+        ItemStack cell = VortechsInc.POWER_CELL.toStack();
+        h.assertTrue(chargingSlot.mayPlace(cell), "External GUI recognizes chargeable FE cell");
+        chargingSlot.set(cell);
+        h.succeedWhen(() -> h.assertTrue(com.vortechsinc.equipment.PowerCells.charge(chargingSlot.getItem())
+                == com.vortechsinc.equipment.PowerCells.CAPACITY, "External item charger fills our loose cell"));
+    }
+
 }

@@ -1,11 +1,11 @@
 # Vortechs Inc
 
-A Minecraft **1.21.1** tech mod built with **NeoForge 21.1.265**. Version **0.2.0** adds a Fuel Generator and Red Copper Cable to the Red Copper / Electric Furnace progression. No other mod is needed for power.
+A Minecraft **1.21.1** tech mod built with **NeoForge 21.1.265**. Version **0.3.0** adds a Red Copper Drill, interchangeable rechargeable cells, and a single-cell charging station to the existing generator, cable, and furnace progression. No other mod is needed for power.
 
 ## Play
 
 1. Install Minecraft 1.21.1 with NeoForge 21.1.265, using Java 21.
-2. Copy `build/libs/vortechsinc-0.2.0.jar` into the instance's `mods` directory. Install it on both client and server for multiplayer.
+2. Copy `build/libs/vortechsinc-0.3.0.jar` into the instance's `mods` directory. Install it on both client and server for multiplayer.
 3. Craft a Fuel Generator and Red Copper Cable using the recipes below. External FE is also supported: the tested optional setup is [Mekanism](https://modrinth.com/mod/mekanism) and [Mekanism Generators](https://modrinth.com/mod/mekanism-generators), both **10.7.19.85**. Neither is a dependency of Vortechs Inc.
 
 Craft **one copper ingot + one redstone dust** shapelessly into **one Red Copper Blend**. Smelt it in a furnace (10 seconds) or blast furnace (5 seconds) to get one Red Copper Ingot and 0.1 XP. Surround a furnace with eight Red Copper Ingots in a crafting table to make an Electric Furnace.
@@ -37,6 +37,27 @@ Right-click for fuel, returned-container, burn-time and FE displays. A hopper ab
 Cables accept **pushed** standard FE and forward only what loaded consumers accept. They do not actively pull from passive-only sources or load chunks. Unloaded sections disconnect transport until loaded again. A safety bound of 4,096 connected loaded cable blocks prevents unbounded traversal; larger connected networks accept no transfer. Breaking or replacing a cable changes routing immediately. There are no cable tiers, losses, buffers, waterlogging, or side modes in this version. Use a pickaxe to recover cable.
 
 One generator supplies the sustained 20 FE/t demand of two Electric Furnaces. External power remains optional: Mekanism generators and cables can be mixed with ours, and our generator/cable can feed Mekanism storage.
+
+## Drill and rechargeable power cells
+
+The **Red Copper Drill** combines an iron-speed pickaxe and shovel with **iron harvest access**. It mines one block at a time and cannot harvest diamond-required blocks such as obsidian. It has no durability, enchantments, area mode, or shovel path action. Sneak-right-click in either hand to open the cell slot; the drill stays locked in its opening inventory slot while the screen is open. Shift-click installs or removes one cell. A missing cell or less than 25 FE gives bare-hand speed and harvest rules.
+
+Each **Red Copper Power Cell** stores **12,800 FE**, shared by all tools of this tier. The drill spends **25 FE per successful nonzero-hardness block break** (512 blocks per full cell), including blocks outside its effective tool categories. Canceled/failed breaks, instant blocks, attacks, and creative mining spend no FE. Tools and cells never wear out. Tooltips and charge bars display remaining power.
+
+Empty cells stack to **64**; full cells form a separate stack of **64**. Partially charged cells stay individually, even when their charge matches. Newly crafted cells are empty and drills have no installed cell. Individual loose cells accept standard FE from compatible external item chargers, up to 200 FE/t; multi-cell stacks cannot be charged in place. The drill itself cannot receive FE, and cells do not export FE into machines.
+
+Craft each item with these patterns (`R` = Red Copper Ingot, `I` = iron ingot, `C` = Red Copper Cable). Each recipe produces one item:
+
+```text
+Power Cell     Drill          Charging Station
+ R              II            RIR
+RIR             RI            ICI
+ R             R              RIR
+```
+
+The **Red Copper Charging Station** holds **exactly one cell**, with no second slot or internal FE buffer. Connect any face to a generator or Red Copper Cable and insert a cell through its screen. It accepts up to **200 FE/t total across all faces** directly into that cell. Empty or full stations accept no FE. A full charge takes **16 seconds** from one generator (40 FE/t) or **3.2 seconds** with a sustained 200 FE/t supply; cable capacity and other consumers still apply.
+
+A hopper above or beside inserts one non-full cell from its external stack. A hopper below extracts only a full cell. Waiting cells remain outside the station, so automation does not add stack buffering to this tier. Players may manually insert a full cell or remove a partial one. The screen shows charge and empty, charging, waiting-for-power, or full status. Inventory and cell charge persist across saves. Breaking the station releases the installed cell with its charge intact; a pickaxe recovers the station.
 
 ## Develop and verify
 

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " II",
+    " RI",
+    "R  "
+  ],
+  "key": {
+    "R": {
+      "tag": "c:ingots/red_copper"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "vortechsinc:red_copper_drill",
+    "count": 1
+  }
+}

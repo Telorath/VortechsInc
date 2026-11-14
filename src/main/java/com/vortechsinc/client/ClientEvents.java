@@ -10,6 +10,12 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 public final class ClientEvents {
     public ClientEvents(IEventBus bus) { bus.addListener(ClientEvents::screens); }
     private static void screens(RegisterMenuScreensEvent event) {
+        event.<com.vortechsinc.power.ChargingStationMenu, CellScreen<com.vortechsinc.power.ChargingStationMenu>>register(VortechsInc.CHARGER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
+                () -> menu.data.get(0), () -> menu.data.get(1), "screen.vortechsinc.charger."));
+        event.<com.vortechsinc.equipment.DrillMenu, CellScreen<com.vortechsinc.equipment.DrillMenu>>register(VortechsInc.DRILL_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
+                () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getStackInSlot(0)),
+                () -> menu.cell.getStackInSlot(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getStackInSlot(0)) < 25 ? 2 : 1,
+                "screen.vortechsinc.drill."));
         event.register(VortechsInc.FURNACE_MENU.get(), ElectricFurnaceScreen::new);
         event.register(VortechsInc.GENERATOR_MENU.get(), FuelGeneratorScreen::new);
     }

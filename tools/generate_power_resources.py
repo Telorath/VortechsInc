@@ -50,11 +50,11 @@ def generate(write, texture, lang):
     write('assets/vortechsinc/blockstates/fuel_generator.json', {'variants': variants})
     write('assets/vortechsinc/models/item/fuel_generator.json', {'parent': 'vortechsinc:block/fuel_generator'})
 
-    image = Image.new('RGBA', (16, 16), '#a0483a')
+    image = Image.new('RGBA', (16, 16), '#843540')
     d = ImageDraw.Draw(image)
-    d.rectangle((1, 1, 14, 14), fill='#cf7054', outline='#e79871')
-    d.line((3, 2, 3, 13), fill='#f4b186')
-    d.line((12, 2, 12, 13), fill='#70362f')
+    d.rectangle((1, 1, 14, 14), fill='#b84f59', outline='#e18a83')
+    d.line((3, 2, 3, 13), fill='#f0a08c')
+    d.line((12, 2, 12, 13), fill='#642a36')
     texture('block/red_copper_cable', image)
     directions = ['down', 'up', 'north', 'south', 'west', 'east']
 

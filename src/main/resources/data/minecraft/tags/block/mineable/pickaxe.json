@@ -3,6 +3,7 @@
   "values": [
     "vortechsinc:electric_furnace",
     "vortechsinc:fuel_generator",
-    "vortechsinc:red_copper_cable"
+    "vortechsinc:red_copper_cable",
+    "vortechsinc:red_copper_charging_station"
   ]
 }

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RIR",
+    "ICI",
+    "RIR"
+  ],
+  "key": {
+    "R": {
+      "tag": "c:ingots/red_copper"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "C": {
+      "item": "vortechsinc:red_copper_cable"
+    }
+  },
+  "result": {
+    "id": "vortechsinc:red_copper_charging_station",
+    "count": 1
+  }
+}
