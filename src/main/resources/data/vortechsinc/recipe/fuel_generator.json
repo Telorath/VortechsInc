@@ -7,15 +7,9 @@
     "RIR"
   ],
   "key": {
-    "R": {
-      "tag": "c:ingots/red_copper"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    }
+    "R": "#c:ingots/red_copper",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:furnace"
   },
   "result": {
     "id": "vortechsinc:fuel_generator",

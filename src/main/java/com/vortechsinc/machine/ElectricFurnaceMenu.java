@@ -6,7 +6,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 public final class ElectricFurnaceMenu extends AbstractContainerMenu {
     public final ElectricFurnaceEntity entity;
@@ -17,8 +16,8 @@ public final class ElectricFurnaceMenu extends AbstractContainerMenu {
     public ElectricFurnaceMenu(int id, Inventory inventory, ElectricFurnaceEntity entity, ContainerData data) {
         super(VortechsInc.FURNACE_MENU.get(), id);
         this.entity = entity; this.data = data;
-        addSlot(new SlotItemHandler(entity.items, 0, 52, 35));
-        addSlot(new SlotItemHandler(entity.items, 1, 112, 35) {
+        addSlot(new Slot(entity.items, 0, 52, 35));
+        addSlot(new Slot(entity.items, 1, 112, 35) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public void onTake(Player player, ItemStack stack) {
                 if (player instanceof ServerPlayer serverPlayer) entity.awardExperience(serverPlayer);

@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 public final class FuelGeneratorMenu extends AbstractContainerMenu {
     public final FuelGeneratorEntity entity;
@@ -15,8 +14,8 @@ public final class FuelGeneratorMenu extends AbstractContainerMenu {
     }
     public FuelGeneratorMenu(int id, Inventory inv, FuelGeneratorEntity entity, ContainerData data) {
         super(VortechsInc.GENERATOR_MENU.get(), id); this.entity = entity; this.data = data;
-        addSlot(new SlotItemHandler(entity.items, 0, 52, 35));
-        addSlot(new SlotItemHandler(entity.items, 1, 112, 35) {
+        addSlot(new Slot(entity.items, 0, 52, 35));
+        addSlot(new Slot(entity.items, 1, 112, 35) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
@@ -26,7 +25,7 @@ public final class FuelGeneratorMenu extends AbstractContainerMenu {
     }
     @Override public boolean stillValid(Player player) {
         return !entity.isRemoved() && player.level().getBlockEntity(entity.getBlockPos()) == entity
-                && player.distanceToSqr(entity.getBlockPos().getCenter()) <= 64;
+                && player.distanceToSqr(entity.getBlockPos().getX() + .5, entity.getBlockPos().getY() + .5, entity.getBlockPos().getZ() + .5) <= 64;
     }
     @Override public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);

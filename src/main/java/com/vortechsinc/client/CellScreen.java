@@ -1,7 +1,7 @@
 package com.vortechsinc.client;
 
 import com.vortechsinc.equipment.PowerCells;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,7 +15,14 @@ public final class CellScreen<T extends AbstractContainerMenu> extends AbstractC
     public CellScreen(T menu, Inventory inv, Component title, IntSupplier charge, IntSupplier status, String statusKey) {
         super(menu, inv, title); this.charge = charge; this.status = status; this.statusKey = statusKey;
     }
-    @Override protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        drawBackground(g);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        g.text(font, Component.translatable(statusKey + status.getAsInt()), leftPos + 8, topPos + 60, 0xff3c4146, false);
+        if (hovering(mouseX, mouseY, 115, 25, 50, 20))
+            g.setTooltipForNextFrame(font, Component.translatable("tooltip.vortechsinc.charge", charge.getAsInt(), PowerCells.CAPACITY), mouseX, mouseY);
+    }
+    private void drawBackground(GuiGraphicsExtractor g) {
         int x = leftPos, y = topPos;
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xff363c42);
         g.fill(x + 3, y + 3, x + imageWidth - 3, y + imageHeight - 3, 0xffc4c5c2);
@@ -27,13 +34,7 @@ public final class CellScreen<T extends AbstractContainerMenu> extends AbstractC
         int width = 48 * charge.getAsInt() / PowerCells.CAPACITY;
         g.fill(x + 116, y + 26, x + 116 + width, y + 44, 0xffdb6247);
     }
-    @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        super.renderLabels(g, mouseX, mouseY);
-        g.drawString(font, Component.translatable(statusKey + status.getAsInt()), 8, 60, 0xff3c4146, false);
-    }
-    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick); renderTooltip(g, mouseX, mouseY);
-        if (isHovering(115, 25, 50, 20, mouseX, mouseY))
-            g.renderTooltip(font, Component.translatable("tooltip.vortechsinc.charge", charge.getAsInt(), PowerCells.CAPACITY), mouseX, mouseY);
+    private boolean hovering(int mouseX, int mouseY, int x, int y, int width, int height) {
+        return mouseX >= leftPos + x && mouseX < leftPos + x + width && mouseY >= topPos + y && mouseY < topPos + y + height;
     }
 }

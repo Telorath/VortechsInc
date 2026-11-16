@@ -7,7 +7,7 @@ plugins {
 version = mod_version
 group = mod_group_id
 base { archivesName = mod_id }
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 // Test classes and fixtures are available in development, never included in the release JAR.
 sourceSets {

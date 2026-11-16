@@ -39,8 +39,12 @@ run/
 repo/
 !**/src/**/repo/
 
+### Migration scratch ###
+/net/
+
 *.log
 .local-mods/
 .local-server/
 artifacts/
 __pycache__/
+*.py[cod]

@@ -1,30 +1,44 @@
 package com.vortechsinc.equipment;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
-import java.util.Map;
-import java.util.WeakHashMap;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-/** Budgets belong to the stack, so repeated capability queries cannot bypass the limit. */
-public final class CellEnergy implements IEnergyStorage {
-    private static final Map<ItemStack, Budget> BUDGETS = new WeakHashMap<>();
-    private static final class Budget { long tick = Long.MIN_VALUE; int used; }
-    private final ItemStack cell;
-    public CellEnergy(ItemStack cell) { this.cell = cell; }
-    public int receiveEnergy(int amount, boolean simulate) {
+/** Transactional item energy capability with a 200 FE/t shared charge budget. */
+public final class CellEnergy extends ItemAccessEnergyHandler {
+    private record Budget(long tick, int used) {}
+    private final BudgetJournal budget = new BudgetJournal();
+
+    public CellEnergy(ItemAccess access) {
+        super(access, com.vortechsinc.VortechsInc.CELL_CHARGE.get(), PowerCells.CAPACITY, PowerCells.TRANSFER, 0);
+    }
+
+    public boolean receivedAt(long tick) { return budget.value.tick == tick && budget.value.used > 0; }
+    public boolean receivedThisTick() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        return server != null && receivedAt(server.getTickCount());
+    }
+
+    @Override public int insert(int amount, TransactionContext transaction) {
+        if (itemAccess.getAmount() != 1) return 0;
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null || !server.isSameThread()) return 0;
         long tick = server.getTickCount();
-        Budget budget = BUDGETS.computeIfAbsent(cell, ignored -> new Budget());
-        int used = budget.tick == tick ? budget.used : 0;
-        int accepted = PowerCells.receive(cell, Math.min(amount, PowerCells.TRANSFER - used), simulate);
-        if (!simulate && accepted > 0) { budget.tick = tick; budget.used = used + accepted; }
-        return accepted;
+        int used = budget.value.tick == tick ? budget.value.used : 0;
+        int inserted = super.insert(Math.min(amount, Math.max(0, PowerCells.TRANSFER - used)), transaction);
+        if (inserted > 0) {
+            budget.updateSnapshots(transaction);
+            budget.value = new Budget(tick, used + inserted);
+        }
+        return inserted;
     }
-    public int extractEnergy(int amount, boolean simulate) { return 0; }
-    public int getEnergyStored() { return PowerCells.charge(cell); }
-    public int getMaxEnergyStored() { return PowerCells.CAPACITY; }
-    public boolean canExtract() { return false; }
-    public boolean canReceive() { return cell.getCount() == 1 && PowerCells.compatible(cell) && getEnergyStored() < getMaxEnergyStored(); }
+
+    private final class BudgetJournal extends SnapshotJournal<Budget> {
+        private Budget value = new Budget(Long.MIN_VALUE, 0);
+        @Override protected Budget createSnapshot() { return value; }
+        @Override protected void revertToSnapshot(Budget snapshot) { value = snapshot; }
+    }
 }

@@ -2,6 +2,9 @@ package com.vortechsinc.power;
 
 import com.vortechsinc.VortechsInc;
 import com.vortechsinc.equipment.PowerCells;
+import com.vortechsinc.transfer.LegacyInventory;
+import com.vortechsinc.transfer.SidedInventoryHandler;
+import com.vortechsinc.equipment.CellEnergy;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -11,66 +14,62 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.IEnergyStorage;
-import net.neoforged.neoforge.items.*;
-import net.neoforged.neoforge.items.wrapper.RangedWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public final class ChargingStationEntity extends BlockEntity implements MenuProvider {
-    private long receiveTick = Long.MIN_VALUE;
-    private int received;
-    public final ItemStackHandler items = new ItemStackHandler(1) {
-        @Override public int getSlotLimit(int slot) { return 1; }
-        @Override public boolean isItemValid(int slot, ItemStack stack) { return PowerCells.compatible(stack); }
-        @Override public void setStackInSlot(int slot, ItemStack stack) {
-            if (!stack.isEmpty() && (!PowerCells.compatible(stack) || stack.getCount() != 1))
-                throw new IllegalArgumentException("Charging station holds exactly one cell");
-            super.setStackInSlot(slot, stack);
+    public final LegacyInventory items = new LegacyInventory(1, (slot, stack) -> PowerCells.compatible(stack), slot -> 1, this::setChanged);
+    private CellEnergy cellEnergy;
+    private final EnergyHandler energyPort = new EnergyHandler() {
+        private CellEnergy delegate() { return cellEnergyForInsertedCell(); }
+        public int insert(int amount, TransactionContext transaction) {
+            CellEnergy handler = delegate();
+            return handler == null ? 0 : handler.insert(amount, transaction);
         }
-        @Override protected void onContentsChanged(int slot) { setChanged(); }
+        public int extract(int amount, TransactionContext transaction) {
+            CellEnergy handler = delegate();
+            return handler == null ? 0 : handler.extract(amount, transaction);
+        }
+        public long getAmountAsLong() {
+            CellEnergy handler = delegate();
+            return handler == null ? 0 : handler.getAmountAsLong();
+        }
+        // Advertise the port while empty so cable networks discover the station before a cell is inserted.
+        public long getCapacityAsLong() { return PowerCells.CAPACITY; }
     };
-    public final IEnergyStorage energy = new IEnergyStorage() {
-        public int receiveEnergy(int amount, boolean simulate) {
-            if (isRemoved() || level == null) return 0;
-            long tick = level.getGameTime();
-            int used = receiveTick == tick ? received : 0;
-            int accepted = PowerCells.receive(items.getStackInSlot(0), Math.min(amount, PowerCells.TRANSFER - used), simulate);
-            if (!simulate && accepted > 0) {
-                receiveTick = tick; received = used + accepted; setChanged();
-            }
-            return accepted;
-        }
-        public int extractEnergy(int amount, boolean simulate) { return 0; }
-        public int getEnergyStored() { return PowerCells.charge(items.getStackInSlot(0)); }
-        public int getMaxEnergyStored() { return items.getStackInSlot(0).isEmpty() ? 0 : PowerCells.CAPACITY; }
-        public boolean canReceive() { return !isRemoved(); }
-        public boolean canExtract() { return false; }
-    };
-    private final IItemHandler input = new RangedWrapper(items, 0, 1) {
-        @Override public boolean isItemValid(int slot, ItemStack stack) {
-            return PowerCells.compatible(stack) && PowerCells.charge(stack) < PowerCells.CAPACITY;
-        }
-        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return isRemoved() || !isItemValid(slot, stack) ? stack : super.insertItem(slot, stack, simulate);
-        }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
-    };
-    private final IItemHandler output = new RangedWrapper(items, 0, 1) {
-        @Override public boolean isItemValid(int slot, ItemStack stack) { return false; }
-        @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return stack; }
-        @Override public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return isRemoved() || PowerCells.charge(items.getStackInSlot(0)) != PowerCells.CAPACITY ? ItemStack.EMPTY : super.extractItem(slot, amount, simulate);
-        }
-    };
+    private final ResourceHandler<ItemResource> input = new SidedInventoryHandler<>(items, 0, 1, true, false,
+            resource -> PowerCells.charge(resource.toStack()) < PowerCells.CAPACITY, resource -> true);
+    private final ResourceHandler<ItemResource> output = new SidedInventoryHandler<>(items, 0, 1, false, true,
+            resource -> true, resource -> PowerCells.charge(resource.toStack()) == PowerCells.CAPACITY);
     public final ContainerData data = new ContainerData() {
-        public int get(int index) { return index == 0 ? energy.getEnergyStored() : status(); }
+        public int get(int index) { return index == 0 ? energyAmount() : status(); }
         public void set(int index, int value) {}
         public int getCount() { return 2; }
     };
     public ChargingStationEntity(BlockPos pos, BlockState state) { super(VortechsInc.CHARGER_ENTITY.get(), pos, state); }
-    public IItemHandler automation(Direction side) { return side == Direction.DOWN ? output : input; }
-    private boolean charging() { return level != null && receiveTick >= level.getGameTime() - 1 && received > 0; }
-    private int status() { return items.getStackInSlot(0).isEmpty() ? 0 : energy.getEnergyStored() == PowerCells.CAPACITY ? 3 : charging() ? 1 : 2; }
+    private CellEnergy cellEnergyForInsertedCell() {
+        ItemStack cell = items.getStackInSlot(0);
+        if (isRemoved() || !PowerCells.compatible(cell) || cell.getCount() != 1) return null;
+        // ItemAccessEnergyHandler captures the current item type, so don't construct it while the slot is empty.
+        if (cellEnergy == null) cellEnergy = new CellEnergy(ItemAccess.forHandlerIndex(items, 0));
+        return cellEnergy;
+    }
+    public EnergyHandler energy() { return energyPort; }
+    @Override public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide())
+            level.updateNeighborsAt(worldPosition, getBlockState().getBlock(), null);
+    }
+    private int energyAmount() { return PowerCells.charge(items.getStackInSlot(0)); }
+    public ResourceHandler<ItemResource> automation(Direction side) { return side == Direction.DOWN ? output : input; }
+    private boolean charging() { return level != null && cellEnergy != null && cellEnergy.receivedThisTick(); }
+    private int status() { return items.getStackInSlot(0).isEmpty() ? 0 : energyAmount() == PowerCells.CAPACITY ? 3 : charging() ? 1 : 2; }
     public static void tick(Level level, BlockPos pos, BlockState state, ChargingStationEntity entity) {
         boolean lit = entity.status() == 1;
         if (state.getValue(ChargingStationBlock.LIT) != lit)
@@ -80,11 +79,11 @@ public final class ChargingStationEntity extends BlockEntity implements MenuProv
         Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), items.getStackInSlot(0));
         items.setStackInSlot(0, ItemStack.EMPTY);
     }
-    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries); tag.put("inventory", items.serializeNBT(registries));
+    @Override protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output); items.save(output);
     }
-    @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries); items.deserializeNBT(registries, tag.getCompound("inventory"));
+    @Override protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input); items.load(input);
         ItemStack cell = items.getStackInSlot(0);
         if (!cell.isEmpty()) {
             if (!PowerCells.compatible(cell)) items.setStackInSlot(0, ItemStack.EMPTY);

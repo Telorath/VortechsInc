@@ -4,7 +4,7 @@ import com.vortechsinc.machine.ElectricFurnaceEntity;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.*;
@@ -16,8 +16,8 @@ public final class IntegrationGameTests {
     public static void mekanismHeatGeneratorAndCable(GameTestHelper h) {
         h.assertTrue(net.neoforged.fml.ModList.get().isLoaded("mekanismgenerators"), "Integration requires Mekanism Generators");
         BlockPos generator = new BlockPos(2, 2, 3), cable = generator.north(), furnace = cable.north();
-        h.setBlock(generator, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanismgenerators:heat_generator")));
-        h.setBlock(cable, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_universal_cable")));
+        h.setBlock(generator, BuiltInRegistries.BLOCK.get(Identifier.parse("mekanismgenerators:heat_generator")));
+        h.setBlock(cable, BuiltInRegistries.BLOCK.get(Identifier.parse("mekanism:basic_universal_cable")));
         h.setBlock(furnace, VortechsInc.FURNACE.get());
         var fuel = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(generator), Direction.UP);
         h.assertTrue(fuel != null && fuel.insertItem(0, new ItemStack(Items.COAL, 16), false).isEmpty(), "Generator accepts coal");
@@ -29,7 +29,7 @@ public final class IntegrationGameTests {
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void mekanismGeneratorFeedsRedCopperCable(GameTestHelper h) {
         BlockPos source = new BlockPos(2,2,3), cable = source.north(), furnace = cable.north();
-        h.setBlock(source,BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanismgenerators:heat_generator")));
+        h.setBlock(source,BuiltInRegistries.BLOCK.get(Identifier.parse("mekanismgenerators:heat_generator")));
         h.setBlock(cable,VortechsInc.CABLE.get()); h.setBlock(furnace,VortechsInc.FURNACE.get());
         var fuel = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,h.absolutePos(source),Direction.UP);
         h.assertTrue(fuel != null && fuel.insertItem(0,new ItemStack(Items.COAL,16),false).isEmpty(), "Fuel external source");
@@ -41,7 +41,7 @@ public final class IntegrationGameTests {
     public static void fuelGeneratorFeedsMekanismCable(GameTestHelper h) {
         BlockPos source = new BlockPos(2,2,3), cable = source.north(), furnace = cable.north();
         h.setBlock(source,VortechsInc.GENERATOR.get());
-        h.setBlock(cable,BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_universal_cable")));
+        h.setBlock(cable,BuiltInRegistries.BLOCK.get(Identifier.parse("mekanism:basic_universal_cable")));
         h.setBlock(furnace,VortechsInc.FURNACE.get());
         com.vortechsinc.power.FuelGeneratorEntity generator = h.getBlockEntity(source);
         generator.items.setStackInSlot(0,new ItemStack(Items.COAL));
@@ -53,7 +53,7 @@ public final class IntegrationGameTests {
     public static void fuelGeneratorAndCableFeedMekanismStorage(GameTestHelper h) {
         BlockPos source = new BlockPos(0,2,2), cable = source.east(), storage = cable.east();
         h.setBlock(source,VortechsInc.GENERATOR.get()); h.setBlock(cable,VortechsInc.CABLE.get());
-        h.setBlock(storage,BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_energy_cube")));
+        h.setBlock(storage,BuiltInRegistries.BLOCK.get(Identifier.parse("mekanism:basic_energy_cube")));
         // Mekanism's default side configuration is carried by its item components.
         // setBlock alone bypasses the normal BlockItem placement step that applies them.
         h.getBlockEntity(storage).applyComponentsFromItemStack(h.getBlockState(storage).getBlock().asItem().getDefaultInstance());
@@ -68,7 +68,7 @@ public final class IntegrationGameTests {
     @GameTest(template = "empty", timeoutTicks = 420)
     public static void mekanismCubeChargesLoosePowerCell(GameTestHelper h) {
         BlockPos cube = new BlockPos(3, 2, 3), source = cube.west();
-        h.setBlock(cube, BuiltInRegistries.BLOCK.get(ResourceLocation.parse("mekanism:basic_energy_cube")));
+        h.setBlock(cube, BuiltInRegistries.BLOCK.get(Identifier.parse("mekanism:basic_energy_cube")));
         h.getBlockEntity(cube).applyComponentsFromItemStack(h.getBlockState(cube).getBlock().asItem().getDefaultInstance());
         h.setBlock(source, VortechsInc.GENERATOR.get());
         com.vortechsinc.power.FuelGeneratorEntity generator = h.getBlockEntity(source);

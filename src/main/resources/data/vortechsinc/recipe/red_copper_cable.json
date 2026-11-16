@@ -5,9 +5,7 @@
     "RRR"
   ],
   "key": {
-    "R": {
-      "tag": "c:ingots/red_copper"
-    }
+    "R": "#c:ingots/red_copper"
   },
   "result": {
     "id": "vortechsinc:red_copper_cable",

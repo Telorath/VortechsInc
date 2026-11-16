@@ -7,15 +7,9 @@
     "RIR"
   ],
   "key": {
-    "R": {
-      "tag": "c:ingots/red_copper"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "C": {
-      "item": "vortechsinc:red_copper_cable"
-    }
+    "R": "#c:ingots/red_copper",
+    "I": "minecraft:iron_ingot",
+    "C": "vortechsinc:red_copper_cable"
   },
   "result": {
     "id": "vortechsinc:red_copper_charging_station",

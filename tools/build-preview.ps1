@@ -30,7 +30,7 @@ try {
     "$checksum  $name.jar" | Set-Content -LiteralPath "$jar.sha256" -Encoding ascii
     $metadata = [ordered]@{
         label = $Label; version = $version; commit = $commit; builtAtUtc = [DateTime]::UtcNow.ToString('o')
-        minecraft = '1.21.1'; neoforge = '21.1.265'; sha256 = $checksum
+        minecraft = '26.3'; neoforge = '26.3.0.101'; sha256 = $checksum
         gameTestsRun = [bool]($Verify -or $Integration); integrationTestsRun = [bool]$Integration
         humanPlaytest = 'Pending; see VERIFICATION.md'
     }

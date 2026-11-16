@@ -1,10 +1,10 @@
 # Vortechs Inc
 
-A Minecraft **1.21.1** tech mod built with **NeoForge 21.1.265**. Version **0.3.0** adds a Red Copper Drill, interchangeable rechargeable cells, and a single-cell charging station to the existing generator, cable, and furnace progression. No other mod is needed for power.
+A Minecraft **26.3** tech mod built with **NeoForge 26.3.0.101**. Version **0.3.0** adds a Red Copper Drill, interchangeable rechargeable cells, and a single-cell charging station to the existing generator, cable, and furnace progression. No other mod is needed for power. This branch is a migration attempt and has not yet been verified in-game; see [verification status](docs/VERIFICATION.md).
 
 ## Play
 
-1. Install Minecraft 1.21.1 with NeoForge 21.1.265, using Java 21.
+1. Install Minecraft 26.3 with NeoForge 26.3.0.101, using Java 25.
 2. Copy `build/libs/vortechsinc-0.3.0.jar` into the instance's `mods` directory. Install it on both client and server for multiplayer.
 3. Craft a Fuel Generator and Red Copper Cable using the recipes below. External FE is also supported: the tested optional setup is [Mekanism](https://modrinth.com/mod/mekanism) and [Mekanism Generators](https://modrinth.com/mod/mekanism-generators), both **10.7.19.85**. Neither is a dependency of Vortechs Inc.
 
@@ -61,13 +61,15 @@ A hopper above or beside inserts one non-full cell from its external stack. A ho
 
 ## Develop and verify
 
-The official [NeoForge ModDevGradle MDK](https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle) is the project foundation. The Gradle wrapper is pinned and the Java 21 compiler/runtime toolchain resolves automatically through Foojay. The wrapper itself requires a compatible installed JVM; Java 21 is recommended.
+The official [NeoForge ModDevGradle MDK](https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle) is the project foundation. The Gradle wrapper is pinned and the Java 25 compiler/runtime toolchain resolves automatically through Foojay. The wrapper itself requires a compatible installed JVM; Java 25 is recommended.
 
 ```powershell
 .\gradlew.bat build
 .\gradlew.bat runGameTestServer
 .\gradlew.bat runClient
 ```
+
+The optional Mekanism integration remains pinned to Minecraft 1.21.1 and is not available on this migration branch. Do not use the integration commands below until compatible 26.3 Mekanism releases and test fixtures are selected.
 
 Optional integration environment (downloads verified pinned releases into ignored `.local-mods`):
 
