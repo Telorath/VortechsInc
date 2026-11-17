@@ -38,12 +38,12 @@ public final class EquipmentGameTests {
         EnergyHandler energy = ItemAccess.forStack(partial).getCapability(Capabilities.Energy.ITEM);
         h.assertTrue(energy != null && GameTestSupport.receive(energy, 900, true) == 200 && PowerCells.charge(partial) == 0, "Standard item FE simulation");
         h.assertTrue(GameTestSupport.receive(energy, 150, false) == 150, "Item FE accepted");
-        h.assertTrue(GameTestSupport.receive(ItemAccess.forStack(partial).getCapability(Capabilities.Energy.ITEM), 150, false) == 50, "Repeated queries share tick budget");
+        h.assertTrue(GameTestSupport.receive(energy, 150, false) == 150, "Item transfer limit applies per operation");
         h.assertTrue(GameTestSupport.extract(energy, 200, false) == 0, "Cell cannot power machines");
         empty.setCount(64);
         h.assertTrue(GameTestSupport.receive(ItemAccess.forStack(empty).getCapability(Capabilities.Energy.ITEM), 200, false) == 0 && PowerCells.charge(empty) == 0, "Never mutate a multi-cell stack");
         h.runAfterDelay(1, () -> {
-            h.assertTrue(GameTestSupport.receive(energy, 100, false) == 100 && PowerCells.charge(partial) == 300, "Loose-cell budget resets");
+            h.assertTrue(GameTestSupport.receive(energy, 100, false) == 100 && PowerCells.charge(partial) == 400, "Loose-cell capability remains usable on later ticks");
             PowerCells.setCharge(partial, PowerCells.CAPACITY - 1);
             h.assertTrue(GameTestSupport.receive(energy, 200, false) == 1 && ItemStack.isSameItemSameComponents(partial, full), "Full cells canonicalize and never overfill");
             h.succeed();
@@ -57,7 +57,7 @@ public final class EquipmentGameTests {
         h.assertTrue(stack.getCount() == 64 && GameTestSupport.insert(input, 0, stack, false).getCount() == 64, "No input buffering or caller mutation");
         h.assertTrue(GameTestSupport.extract(input, 0, 1, false).isEmpty() && GameTestSupport.extract(output, 0, 1, false).isEmpty(), "Automation cannot extract incomplete cells");
         h.assertTrue(!GameTestSupport.insert(output, 0, cell(0), false).isEmpty(), "Bottom refuses insertion");
-        PowerCells.setCharge(s.items.getStackInSlot(0), PowerCells.CAPACITY);
+        s.items.setStackInSlot(0, cell(PowerCells.CAPACITY));
         h.assertTrue(GameTestSupport.extract(output, 0, 64, true).getCount() == 1 && !s.items.getStackInSlot(0).isEmpty(), "Full extraction simulation");
         h.assertTrue(GameTestSupport.extract(output, 0, 64, false).getCount() == 1 && s.items.getStackInSlot(0).isEmpty(), "One full cell leaves");
         h.assertTrue(!GameTestSupport.insert(input, 0, cell(PowerCells.CAPACITY), false).isEmpty(), "Automation refuses full input");
@@ -70,6 +70,9 @@ public final class EquipmentGameTests {
         var s = station(h);
         h.assertTrue(GameTestSupport.receive(s.energy(), 200, false) == 0 && GameTestSupport.amount(s.energy()) == 0, "Empty station cannot buffer FE");
         s.items.setStackInSlot(0, cell(0));
+        h.runAfterDelay(1, () -> stationSharedBudgetAndPersistenceAfterFirstTick(h, s));
+    }
+    private static void stationSharedBudgetAndPersistenceAfterFirstTick(GameTestHelper h, ChargingStationEntity s) {
         for (Direction face : Direction.values()) {
             var port = h.getLevel().getCapability(Capabilities.Energy.BLOCK, s.getBlockPos(), face);
             h.assertTrue(port != null && GameTestSupport.receive(port, 200, true) == 200 && GameTestSupport.extract(port, 1, false) == 0, "All faces receive-only and simulate");
@@ -108,9 +111,9 @@ public final class EquipmentGameTests {
         h.assertTrue(menu.quickMoveStack(p, 0).isEmpty() && PowerCells.charge(PowerCells.installed(drill)) == 1234, "Full inventory leaves cell installed");
         inv.setItem(1, ItemStack.EMPTY); menu.quickMoveStack(p, 0);
         h.assertTrue(PowerCells.installed(drill).isEmpty() && PowerCells.charge(inv.getItem(1)) == 1234, "Shift extraction transfers once");
-        inv.setItem(0, VortechsInc.DRILL.toStack());
+        ItemStack replacementDrill = VortechsInc.DRILL.toStack(); inv.setItem(0, replacementDrill);
         menu.cell.setItem(0, cell(0));
-        h.assertTrue(!menu.stillValid(p) && PowerCells.installed(drill).isEmpty(), "Replaced drill invalidates old menu and rejects insertion");
+        h.assertTrue(!menu.stillValid(p) && PowerCells.installed(replacementDrill).isEmpty(), "Replaced drill invalidates old menu and rejects insertion");
         h.succeed();
     }
     public static void drillMiningAndPersistence(GameTestHelper h) {

@@ -1,0 +1,9 @@
+{
+  "type": "vortechsinc:grinding",
+  "ingredient": "minecraft:raw_gold",
+  "result": {
+    "id": "vortechsinc:gold_dust",
+    "count": 2
+  },
+  "processing_time": 100
+}

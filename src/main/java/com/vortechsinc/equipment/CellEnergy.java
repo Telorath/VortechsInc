@@ -1,35 +1,47 @@
 package com.vortechsinc.equipment;
 
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import java.util.function.LongSupplier;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-/** Transactional item energy capability with a 200 FE/t shared charge budget. */
+/** FE capability with a per-operation limit, and an optional shared per-tick limit. */
 public final class CellEnergy extends ItemAccessEnergyHandler {
     private record Budget(long tick, int used) {}
     private final BudgetJournal budget = new BudgetJournal();
+    private final LongSupplier tickSource;
 
     public CellEnergy(ItemAccess access) {
-        super(access, com.vortechsinc.VortechsInc.CELL_CHARGE.get(), PowerCells.CAPACITY, PowerCells.TRANSFER, 0);
+        this(access, null);
     }
 
-    public boolean receivedAt(long tick) { return budget.value.tick == tick && budget.value.used > 0; }
+    public CellEnergy(ItemAccess access, LongSupplier tickSource) {
+        super(access, com.vortechsinc.VortechsInc.CELL_CHARGE.get(), PowerCells.CAPACITY, PowerCells.TRANSFER, 0);
+        this.tickSource = tickSource;
+    }
+
+    @Override protected int getAmountFrom(net.neoforged.neoforge.transfer.item.ItemResource resource) {
+        return resource.is(com.vortechsinc.VortechsInc.POWER_CELL.get())
+                ? resource.getOrDefault(com.vortechsinc.VortechsInc.CELL_CHARGE.get(), 0) : 0;
+    }
+
+    public boolean receivedAt(long tick) {
+        return budget.value.tick == tick && budget.value.used > 0;
+    }
+
     public boolean receivedThisTick() {
-        var server = ServerLifecycleHooks.getCurrentServer();
-        return server != null && receivedAt(server.getTickCount());
+        if (tickSource == null) return false;
+        long tick = tickSource.getAsLong();
+        return receivedAt(tick);
     }
 
     @Override public int insert(int amount, TransactionContext transaction) {
+        long tick = tickSource == null ? Long.MIN_VALUE : tickSource.getAsLong();
         if (itemAccess.getAmount() != 1) return 0;
-        var server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null || !server.isSameThread()) return 0;
-        long tick = server.getTickCount();
-        int used = budget.value.tick == tick ? budget.value.used : 0;
+        int used = tickSource != null && budget.value.tick == tick ? budget.value.used : 0;
         int inserted = super.insert(Math.min(amount, Math.max(0, PowerCells.TRANSFER - used)), transaction);
-        if (inserted > 0) {
+        if (inserted > 0 && tickSource != null) {
             budget.updateSnapshots(transaction);
             budget.value = new Budget(tick, used + inserted);
         }

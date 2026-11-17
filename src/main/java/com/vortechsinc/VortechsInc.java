@@ -11,6 +11,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -33,8 +35,16 @@ public final class VortechsInc {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, ID);
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ID);
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ID);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<GrindingRecipe>> GRINDING_TYPE = RECIPE_TYPES.register("grinding", () -> new RecipeType<>() {});
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GrindingRecipe>> GRINDING_SERIALIZER = RECIPE_SERIALIZERS.register("grinding", () -> GrindingRecipe.SERIALIZER);
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_CHARGE = COMPONENTS.register("cell_charge",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final java.util.function.Supplier<DataComponentType<Long>> CELL_TRANSFER_TICK = COMPONENTS.register("cell_transfer_tick",
+            () -> DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
+    public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_TRANSFER_USED = COMPONENTS.register("cell_transfer_used",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.TRANSFER)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final DeferredItem<PowerCellItem> POWER_CELL = ITEMS.register("red_copper_power_cell", key -> new PowerCellItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<DrillItem> DRILL = ITEMS.register("red_copper_drill", key -> new DrillItem(
@@ -52,11 +62,24 @@ public final class VortechsInc {
             "red_copper_drill", () -> IMenuTypeExtension.create((id, inv, data) -> new DrillMenu(id, inv, data.readVarInt())));
     public static final DeferredItem<Item> BLEND = ITEMS.registerSimpleItem("red_copper_blend");
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("red_copper_ingot");
+    public static final DeferredItem<Item> IRON_DUST = ITEMS.registerSimpleItem("iron_dust");
+    public static final DeferredItem<Item> GOLD_DUST = ITEMS.registerSimpleItem("gold_dust");
+    public static final DeferredItem<Item> COPPER_DUST = ITEMS.registerSimpleItem("copper_dust");
+    public static final DeferredItem<Item> RED_COPPER_DUST = ITEMS.registerSimpleItem("red_copper_dust");
     public static final DeferredBlock<ElectricFurnaceBlock> FURNACE = BLOCKS.register("electric_furnace", () -> new ElectricFurnaceBlock(
             BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "electric_furnace")))
                     .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
                     .lightLevel(state -> state.getValue(ElectricFurnaceBlock.LIT) ? 13 : 0)));
     public static final DeferredItem<BlockItem> FURNACE_ITEM = ITEMS.registerSimpleBlockItem(FURNACE);
+    public static final DeferredBlock<GrinderBlock> GRINDER = BLOCKS.register("grinder", () -> new GrinderBlock(
+            BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "grinder")))
+                    .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(GrinderBlock.LIT) ? 10 : 0)));
+    public static final DeferredItem<BlockItem> GRINDER_ITEM = ITEMS.registerSimpleBlockItem(GRINDER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrinderEntity>> GRINDER_ENTITY = ENTITIES.register(
+            "grinder", () -> new BlockEntityType<>(GrinderEntity::new, GRINDER.get()));
+    public static final DeferredHolder<MenuType<?>, MenuType<GrinderMenu>> GRINDER_MENU = MENUS.register(
+            "grinder", () -> IMenuTypeExtension.create((id, inv, data) -> new GrinderMenu(id, inv, data.readBlockPos())));
     public static final DeferredBlock<FuelGeneratorBlock> GENERATOR = BLOCKS.register("fuel_generator", () -> new FuelGeneratorBlock(
             BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "fuel_generator")))
                     .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
@@ -80,10 +103,11 @@ public final class VortechsInc {
     public VortechsInc(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MiningCharges::endTick);
         COMPONENTS.register(bus);
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus);
+        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus);
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.vortechsinc"))
                 .icon(() -> INGOT.toStack()).displayItems((params, out) -> {
-                    out.accept(BLEND); out.accept(INGOT); out.accept(FURNACE_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
+                    out.accept(BLEND); out.accept(INGOT); out.accept(IRON_DUST); out.accept(GOLD_DUST); out.accept(COPPER_DUST); out.accept(RED_COPPER_DUST);
+                    out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHARGER_ITEM);
                 }).build());
         TABS.register(bus);
@@ -92,10 +116,12 @@ public final class VortechsInc {
 
     private void capabilities(RegisterCapabilitiesEvent event) {
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new CellEnergy(access), POWER_CELL);
-        event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.energy());
-        event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.automation(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.energy());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, FURNACE_ENTITY.get(), (entity, side) -> entity.energy);
         event.registerBlockEntity(Capabilities.Item.BLOCK, FURNACE_ENTITY.get(), (entity, side) -> entity.automation(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, GRINDER_ENTITY.get(), (entity, side) -> entity.energy);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, GRINDER_ENTITY.get(), (entity, side) -> entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, GENERATOR_ENTITY.get(), (entity, side) -> entity.energy);
         event.registerBlockEntity(Capabilities.Item.BLOCK, GENERATOR_ENTITY.get(), (entity, side) -> entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CABLE_ENTITY.get(), (entity, side) -> entity.energy(side));

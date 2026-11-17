@@ -1,0 +1,9 @@
+{
+  "type": "vortechsinc:grinding",
+  "ingredient": "vortechsinc:red_copper_blend",
+  "result": {
+    "id": "vortechsinc:red_copper_dust",
+    "count": 1
+  },
+  "processing_time": 100
+}

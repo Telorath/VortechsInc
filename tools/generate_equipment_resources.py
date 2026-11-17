@@ -72,9 +72,9 @@ def generate(write, texture, lang):
     write(f'assets/vortechsinc/blockstates/{name}.json', {'variants': variants})
     write(f'assets/vortechsinc/models/item/{name}.json', {'parent': f'vortechsinc:block/{name}'})
     recipes = {
-        'red_copper_power_cell': ([' R ', 'RIR', ' R '], {'R': {'tag': 'c:ingots/red_copper'}, 'I': {'item': 'minecraft:iron_ingot'}}),
-        'red_copper_drill': ([' II', ' RI', 'R  '], {'R': {'tag': 'c:ingots/red_copper'}, 'I': {'item': 'minecraft:iron_ingot'}}),
-        name: (['RIR', 'ICI', 'RIR'], {'R': {'tag': 'c:ingots/red_copper'}, 'I': {'item': 'minecraft:iron_ingot'}, 'C': {'item': 'vortechsinc:red_copper_cable'}}),
+        'red_copper_power_cell': ([' R ', 'RIR', ' R '], {'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot'}),
+        'red_copper_drill': ([' II', ' RI', 'R  '], {'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot'}),
+        name: (['RIR', 'ICI', 'RIR'], {'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot', 'C': 'vortechsinc:red_copper_cable'}),
     }
     for item, (pattern, key) in recipes.items():
         write(f'data/vortechsinc/recipe/{item}.json', {

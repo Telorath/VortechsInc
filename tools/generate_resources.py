@@ -56,10 +56,10 @@ write('data/c/tags/item/ingots/red_copper.json',{'replace':False,'values':['vort
 write('data/c/tags/item/ingots.json',{'replace':False,'values':['#c:ingots/red_copper']})
 write('data/minecraft/tags/block/mineable/pickaxe.json',{'replace':False,'values':['vortechsinc:electric_furnace']})
 recipes={
- 'red_copper_blend':{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':[{'item':'minecraft:copper_ingot'},{'item':'minecraft:redstone'}],'result':{'id':'vortechsinc:red_copper_blend','count':1}},
- 'electric_furnace':{'type':'minecraft:crafting_shaped','category':'misc','pattern':['RRR','RFR','RRR'],'key':{'R':{'tag':'c:ingots/red_copper'},'F':{'item':'minecraft:furnace'}},'result':{'id':'vortechsinc:electric_furnace','count':1}}
+ 'red_copper_blend':{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':['minecraft:copper_ingot','minecraft:redstone'],'result':{'id':'vortechsinc:red_copper_blend','count':1}},
+ 'electric_furnace':{'type':'minecraft:crafting_shaped','category':'misc','pattern':['RRR','RFR','RRR'],'key':{'R':'#c:ingots/red_copper','F':'minecraft:furnace'},'result':{'id':'vortechsinc:electric_furnace','count':1}}
 }
-for method,time in [('smelting',200),('blasting',100)]:recipes['red_copper_ingot_from_'+method]={'type':'minecraft:'+method,'category':'misc','ingredient':{'item':'vortechsinc:red_copper_blend'},'result':{'id':'vortechsinc:red_copper_ingot'},'experience':0.1,'cookingtime':time}
+for method,time in [('smelting',200),('blasting',100)]:recipes['red_copper_ingot_from_'+method]={'type':'minecraft:'+method,'category':'misc','ingredient':'vortechsinc:red_copper_blend','result':{'id':'vortechsinc:red_copper_ingot'},'experience':0.1,'cookingtime':time}
 for name,recipe in recipes.items():
  write(f'data/vortechsinc/recipe/{name}.json',recipe)
  item='minecraft:copper_ingot' if name=='red_copper_blend' else 'vortechsinc:red_copper_ingot' if name=='electric_furnace' else 'vortechsinc:red_copper_blend'
@@ -71,3 +71,54 @@ generate(write, texture, lang)
 
 from generate_equipment_resources import generate as generate_equipment
 generate_equipment(write, texture, lang)
+
+def generate_grinder_resources():
+ lang.update({'block.vortechsinc.grinder':'Industrial Grinder','item.vortechsinc.iron_dust':'Iron Dust','item.vortechsinc.gold_dust':'Gold Dust',
+              'item.vortechsinc.copper_dust':'Copper Dust','item.vortechsinc.red_copper_dust':'Red Copper Dust',
+              'screen.vortechsinc.grinder.0':'Idle','screen.vortechsinc.grinder.1':'Grinding · 20 FE/t',
+              'screen.vortechsinc.grinder.2':'Output blocked','screen.vortechsinc.grinder.3':'Insufficient power'})
+ write('assets/vortechsinc/lang/en_us.json',lang)
+ dusts=['iron','gold','copper','red_copper']
+ colors={'iron':('#81898f','#d7dcdd'),'gold':('#c28b35','#f0d075'),'copper':('#b86d46','#e5a272'),'red_copper':('#9e4148','#e58a7e')}
+ for material in dusts:
+  write(f'assets/vortechsinc/items/{material}_dust.json',{'model':{'type':'minecraft:model','model':f'vortechsinc:item/{material}_dust'}})
+  write(f'assets/vortechsinc/models/item/{material}_dust.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'vortechsinc:item/{material}_dust'}})
+  img=Image.new('RGBA',(16,16));d=ImageDraw.Draw(img);random.seed(921+len(material))
+  for _ in range(52):
+   x=random.randrange(3,13);y=random.randrange(4,13)
+   if abs(x-8)+abs(y-9)<8:d.point((x,y),fill=random.choice([*colors[material], '#7c3d35']))
+  texture(f'item/{material}_dust',img)
+ # Compact industrial grinder block textures, with a toothed front and lit status strip.
+ for face in ['side','top','front','front_on']:
+  img=Image.new('RGBA',(16,16),'#3d4248');d=ImageDraw.Draw(img);d.rectangle((1,1,14,14),fill='#747b80',outline='#a0a4a4')
+  d.line((1,13,14,13),fill='#b95743');d.line((2,14,13,14),fill='#723c36')
+  for x,y in [(2,2),(13,2),(2,12),(13,12)]:d.point((x,y),fill='#343a40')
+  if face.startswith('front'):
+   d.rectangle((3,3,12,11),fill='#292d33',outline='#42474d');d.rectangle((4,4,11,6),fill='#b95743')
+   for x in [5,7,9,11]:d.line((x,7,x-1,10),fill='#d6d4ce')
+   d.line((4,10,11,10),fill='#ef9d57' if face.endswith('on') else '#53413b')
+  elif face=='top':
+   d.rectangle((3,3,12,12),fill='#555b60',outline='#34393e');d.ellipse((5,5,10,10),fill='#b95743',outline='#d6a28e')
+  else:
+   for y in [4,6,8,10]:d.line((4,y,11,y),fill='#454b50')
+  texture(f'block/grinder_{face}',img)
+ for lit in [False,True]:
+  name='grinder'+('_on' if lit else '')
+  write(f'assets/vortechsinc/models/block/{name}.json',{'parent':'minecraft:block/orientable','textures':{'top':'vortechsinc:block/grinder_top','front':'vortechsinc:block/grinder_front'+('_on' if lit else ''),'side':'vortechsinc:block/grinder_side'}})
+ variants={}
+ for facing,rotation in [('north',0),('east',90),('south',180),('west',270)]:
+  for lit in [False,True]:variants[f'facing={facing},lit={str(lit).lower()}']={'model':'vortechsinc:block/grinder'+('_on' if lit else ''),'y':rotation}
+ write('assets/vortechsinc/blockstates/grinder.json',{'variants':variants})
+ write('assets/vortechsinc/models/item/grinder.json',{'parent':'vortechsinc:block/grinder'})
+ write('data/vortechsinc/loot_table/blocks/grinder.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':'vortechsinc:grinder'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+ write('data/vortechsinc/recipe/grinder.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':['RIR','IFI','RIR'],'key':{'R':'#c:ingots/red_copper','I':'minecraft:iron_ingot','F':'minecraft:iron_block'},'result':{'id':'vortechsinc:grinder','count':1}})
+ write('data/vortechsinc/advancement/recipes/grinder.json',{'parent':'minecraft:recipes/root','criteria':{'has_ingredient':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':['vortechsinc:red_copper_ingot']}]}}},'requirements':[['has_ingredient']],'rewards':{'recipes':['vortechsinc:grinder']}})
+ recipes=[('raw_iron','minecraft:raw_iron','iron_dust',2),('iron_ore','#minecraft:iron_ores','iron_dust',2),('raw_gold','minecraft:raw_gold','gold_dust',2),('gold_ore','#minecraft:gold_ores','gold_dust',2),('raw_copper','minecraft:raw_copper','copper_dust',2),('copper_ore','#minecraft:copper_ores','copper_dust',2),('red_copper_ingot','vortechsinc:red_copper_ingot','red_copper_dust',1),('red_copper_blend','vortechsinc:red_copper_blend','red_copper_dust',1)]
+ for name,ingredient,output,count in recipes:
+  value=ingredient[1:] if ingredient.startswith('#') else ingredient
+  write(f'data/vortechsinc/recipe/grinding/{name}.json',{'type':'vortechsinc:grinding','ingredient':ingredient,'result':{'id':f'vortechsinc:{output}','count':count},'processing_time':100})
+  criterion_item={'minecraft:iron_ores':'minecraft:iron_ore','minecraft:gold_ores':'minecraft:gold_ore','minecraft:copper_ores':'minecraft:copper_ore'}.get(value,value)
+  write(f'data/vortechsinc/advancement/recipes/grinding/{name}.json',{'parent':'minecraft:recipes/root','criteria':{'has_ingredient':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':[criterion_item]}]}}},'requirements':[['has_ingredient']],'rewards':{'recipes':[f'vortechsinc:grinding/{name}']}})
+ write('data/minecraft/tags/block/mineable/pickaxe.json',{'replace':False,'values':['vortechsinc:electric_furnace','vortechsinc:grinder','vortechsinc:fuel_generator','vortechsinc:red_copper_cable']})
+
+generate_grinder_resources()

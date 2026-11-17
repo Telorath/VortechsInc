@@ -22,6 +22,9 @@ public final class DrillMenu extends AbstractContainerMenu {
                 if (!stack.isEmpty() && !PowerCells.compatible(stack)) return;
                 PowerCells.install(tool, stack.copyWithCount(stack.isEmpty() ? 0 : 1)); inv.setChanged();
             }
+            @Override public void setChanged() {
+                if (stillValid(inv.player)) super.setChanged();
+            }
             @Override public boolean canPlaceItem(int slot, ItemStack stack) { return PowerCells.compatible(stack); }
             @Override public ItemStack removeItem(int slot, int amount) {
                 if (!stillValid(inv.player) || amount <= 0) return ItemStack.EMPTY;
@@ -30,7 +33,7 @@ public final class DrillMenu extends AbstractContainerMenu {
                 return result;
             }
         };
-        addSlot(new Slot(cell, 0, 80, 30));
+        addSlot(new Slot(cell, 0, 80, 30) { @Override public int getMaxStackSize() { return 1; } });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addPlayerSlot(inv, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18);
         for (int col = 0; col < 9; col++) addPlayerSlot(inv, col, 8 + col * 18, 142);
     }
@@ -39,6 +42,13 @@ public final class DrillMenu extends AbstractContainerMenu {
             @Override public boolean mayPickup(Player player) { return inventoryIndex != toolSlot; }
             @Override public boolean mayPlace(ItemStack stack) { return inventoryIndex != toolSlot; }
         });
+    }
+    @Override public void clicked(int slotId, int button, ContainerInput type, Player player) {
+        if (type == ContainerInput.SWAP && ((slotId >= 1 && slotId < 37 && slotId - 1 == toolSlot)
+                || (slotId >= 28 && slotId < 37 && slotId - 28 == toolSlot)
+                || (slotId >= 1 && slotId < 28 && button == toolSlot)
+                || button == 40)) return;
+        super.clicked(slotId, button, type, player);
     }
     @Override public boolean stillValid(Player player) {
         return player.isAlive() && tool.is(VortechsInc.DRILL.get()) && inventory.getItem(toolSlot) == tool;

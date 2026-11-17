@@ -1,6 +1,6 @@
 # Vortechs Inc
 
-A Minecraft **26.3** tech mod built with **NeoForge 26.3.0.101**. Version **0.3.0** adds a Red Copper Drill, interchangeable rechargeable cells, and a single-cell charging station to the existing generator, cable, and furnace progression. No other mod is needed for power. This branch is a migration attempt and has not yet been verified in-game; see [verification status](docs/VERIFICATION.md).
+A Minecraft **26.3** tech mod built with **NeoForge 26.3.0.101**. Vortechs Inc adds Red Copper equipment, rechargeable cells, a generator, cable, Electric Furnace, and an FE-powered Grinder. No other mod is needed for power. See [verification status](docs/VERIFICATION.md).
 
 ## Play
 
@@ -15,6 +15,8 @@ Place the machine with its front facing you. Right-click to open it. Put a smelt
 For a self-contained setup, connect any face of a Fuel Generator to any face of the Electric Furnace with Red Copper Cable, then put coal in the generator. It also works directly adjacent to the furnace. Put a hopper above or beside the furnace to insert ingredients and one below to collect results.
 
 The furnace accepts ordinary smelting recipes, including datapack recipes, at half their normal cooking time (rounded up). It spends **20 FE per processing tick**, receives at most **200 FE per tick across all faces and transfers**, and holds **20,000 FE**. Standard 200-tick smelting takes 100 ticks and 2,000 FE. Fuel items are unnecessary. It pauses without consuming FE when power is insufficient or output is blocked.
+
+Surround an iron block with four iron ingots and four Red Copper Ingots to craft an **Industrial Grinder**. Power it like the Electric Furnace, then put ores, raw iron/gold/copper, or Red Copper Blend/Ingots in its input. Vanilla iron, gold, and copper ores (including deepslate variants) and raw metals produce two matching dust; Red Copper materials produce Red Copper Dust. Grinding recipes take 100 ticks and 2,000 FE by default. Dusts are separate materials and do not replace vanilla ingots or the existing smelting progression.
 
 Inventory, FE, progress, and unclaimed recipe XP persist in the world. Taking output manually claims accumulated XP, including XP earned while hoppers removed previous results. Breaking the furnace releases its contents and pending XP. A pickaxe recovers the machine; stored FE and partial progress are lost on breaking. There are no upgrades or configurable sides in v0.2.
 

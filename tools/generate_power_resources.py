@@ -80,8 +80,8 @@ def generate(write, texture, lang):
 
     recipes = {
         'fuel_generator': {'pattern': ['RIR', 'IFI', 'RIR'], 'key': {
-            'R': {'tag': 'c:ingots/red_copper'}, 'I': {'item': 'minecraft:iron_ingot'}, 'F': {'item': 'minecraft:furnace'}}, 'count': 1},
-        'red_copper_cable': {'pattern': ['RRR'], 'key': {'R': {'tag': 'c:ingots/red_copper'}}, 'count': 6}}
+            'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot', 'F': 'minecraft:furnace'}, 'count': 1},
+        'red_copper_cable': {'pattern': ['RRR'], 'key': {'R': '#c:ingots/red_copper'}, 'count': 6}}
     for name, recipe in recipes.items():
         count = recipe.pop('count')
         write(f'data/vortechsinc/recipe/{name}.json', {

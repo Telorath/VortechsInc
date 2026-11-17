@@ -40,7 +40,6 @@ public final class ChargingStationEntity extends BlockEntity implements MenuProv
             CellEnergy handler = delegate();
             return handler == null ? 0 : handler.getAmountAsLong();
         }
-        // Advertise the port while empty so cable networks discover the station before a cell is inserted.
         public long getCapacityAsLong() { return PowerCells.CAPACITY; }
     };
     private final ResourceHandler<ItemResource> input = new SidedInventoryHandler<>(items, 0, 1, true, false,
@@ -56,8 +55,8 @@ public final class ChargingStationEntity extends BlockEntity implements MenuProv
     private CellEnergy cellEnergyForInsertedCell() {
         ItemStack cell = items.getStackInSlot(0);
         if (isRemoved() || !PowerCells.compatible(cell) || cell.getCount() != 1) return null;
-        // ItemAccessEnergyHandler captures the current item type, so don't construct it while the slot is empty.
-        if (cellEnergy == null) cellEnergy = new CellEnergy(ItemAccess.forHandlerIndex(items, 0));
+        if (cellEnergy == null) cellEnergy = new CellEnergy(ItemAccess.forHandlerIndex(items, 0),
+                () -> level == null ? Long.MIN_VALUE : level.getGameTime());
         return cellEnergy;
     }
     public EnergyHandler energy() { return energyPort; }
@@ -78,6 +77,10 @@ public final class ChargingStationEntity extends BlockEntity implements MenuProv
     public void dropContents() {
         Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), items.getStackInSlot(0));
         items.setStackInSlot(0, ItemStack.EMPTY);
+    }
+    @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        dropContents();
     }
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output); items.save(output);

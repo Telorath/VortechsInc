@@ -84,11 +84,11 @@ public class LegacyInventory extends ItemStacksResourceHandler implements Contai
     public void save(ValueOutput output) {
         var stacks = new ArrayList<ItemStack>(size());
         for (int slot = 0; slot < size(); slot++) stacks.add(getStackInSlot(slot));
-        output.store("items", ItemStack.CODEC.listOf(), stacks);
+        output.store("items", ItemStack.OPTIONAL_CODEC.listOf(), stacks);
     }
 
     public void load(ValueInput input) {
-        input.read("items", ItemStack.CODEC.listOf()).ifPresent(stacks -> {
+        input.read("items", ItemStack.OPTIONAL_CODEC.listOf()).ifPresent(stacks -> {
             clearContent();
             for (int slot = 0; slot < Math.min(size(), stacks.size()); slot++) {
                 ItemStack stack = stacks.get(slot);

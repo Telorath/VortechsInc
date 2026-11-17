@@ -1,0 +1,9 @@
+{
+  "type": "vortechsinc:grinding",
+  "ingredient": "#minecraft:iron_ores",
+  "result": {
+    "id": "vortechsinc:iron_dust",
+    "count": 2
+  },
+  "processing_time": 100
+}

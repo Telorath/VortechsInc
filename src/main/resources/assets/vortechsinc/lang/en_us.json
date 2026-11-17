@@ -30,5 +30,14 @@
   "screen.vortechsinc.charger.3": "Fully charged",
   "screen.vortechsinc.drill.0": "No cell - hand mining",
   "screen.vortechsinc.drill.1": "Ready - 25 FE/block",
-  "screen.vortechsinc.drill.2": "Depleted - hand mining"
+  "screen.vortechsinc.drill.2": "Depleted - hand mining",
+  "block.vortechsinc.grinder": "Industrial Grinder",
+  "item.vortechsinc.iron_dust": "Iron Dust",
+  "item.vortechsinc.gold_dust": "Gold Dust",
+  "item.vortechsinc.copper_dust": "Copper Dust",
+  "item.vortechsinc.red_copper_dust": "Red Copper Dust",
+  "screen.vortechsinc.grinder.0": "Idle",
+  "screen.vortechsinc.grinder.1": "Grinding \u00b7 20 FE/t",
+  "screen.vortechsinc.grinder.2": "Output blocked",
+  "screen.vortechsinc.grinder.3": "Insufficient power"
 }

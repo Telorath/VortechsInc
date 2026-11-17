@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RIR",
+    "IFI",
+    "RIR"
+  ],
+  "key": {
+    "R": "#c:ingots/red_copper",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "vortechsinc:grinder",
+    "count": 1
+  }
+}

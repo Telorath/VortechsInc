@@ -114,6 +114,10 @@ public final class ElectricFurnaceEntity extends BlockEntity implements MenuProv
         for (int i = 0; i < 2; i++) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), items.getStackInSlot(i));
         awardExperience(null);
     }
+    @Override public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        dropContentsAndExperience();
+    }
     @Override protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         items.save(output); output.putInt("energy", energy.getAmountAsInt());

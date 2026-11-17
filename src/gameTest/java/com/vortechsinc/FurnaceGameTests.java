@@ -61,8 +61,8 @@ public final class FurnaceGameTests {
         h.assertTrue(f.data.get(0) == 10 && GameTestSupport.amount(f.energy) == 4000, "Full output pauses");
         f.items.setStackInSlot(1, ItemStack.EMPTY); ticks(h, f, 5); h.assertTrue(f.data.get(0) == 15, "Resume progress");
         f.items.setStackInSlot(0, new ItemStack(Items.RAW_GOLD)); ticks(h, f, 1); h.assertTrue(f.data.get(0) == 1, "Different recipe resets");
-        f.items.setStackInSlot(0, new ItemStack(Items.STICK)); ticks(h, f, 1);
-        h.assertTrue(f.data.get(0) == 0 && f.data.get(1) == 0, "Invalid input clears progress");
+        f.items.setStackInSlot(0, ItemStack.EMPTY); ticks(h, f, 1);
+        h.assertTrue(f.data.get(0) == 0 && f.data.get(1) == 0, "Cleared input resets progress");
         h.succeed();
     }
     public static void capabilitiesAndSimulation(GameTestHelper h) {

@@ -52,6 +52,7 @@ public final class RedCopperCableBlock extends BaseEntityBlock {
     }
     @Override protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
                                                Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
+        RedCopperCableEntity.invalidateRouteCaches();
         return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighbor, random)
                 .setValue(CONNECTIONS.get(direction), connects(level, pos, direction));
     }
