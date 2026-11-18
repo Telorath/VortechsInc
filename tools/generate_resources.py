@@ -12,19 +12,16 @@ lang={'itemGroup.vortechsinc':'Vortechs Inc','item.vortechsinc.red_copper_blend'
 write('assets/vortechsinc/lang/en_us.json',lang)
 for name in ['red_copper_blend','red_copper_ingot']:
  write(f'assets/vortechsinc/models/item/{name}.json',{'parent':'minecraft:item/generated','textures':{'layer0':f'vortechsinc:item/{name}'}})
- img=Image.new('RGBA',(16,16));d=ImageDraw.Draw(img)
  if name.endswith('ingot'):
-  # Match the familiar vanilla copper ingot silhouette and tiered shading,
-  # using a red copper palette rather than copper's orange/green tones.
-  d.polygon([(2,8),(5,4),(11,4),(14,7),(13,11),(3,12)],fill='#54252d')
-  d.polygon([(3,7),(6,4),(11,4),(13,7),(10,9),(3,9)],fill='#db7770')
-  d.polygon([(3,9),(10,9),(13,7),(12,10),(4,11)],fill='#a9474d')
-  d.line([(5,6),(10,6),(11,7)],fill='#f4aa91')
- else:
-  random.seed(481)
-  for i in range(46):
-   x=random.randrange(2,14);y=random.randrange(5,13)
-   if abs(x-8)+abs(y-9)<8:d.point((x,y),fill=random.choice(['#dc7770','#b84f59','#843540','#f0a08c']))
+  # Use the vanilla ingot's compact horizontal silhouette for generated ingots.
+  # Keep the existing red copper texture hand-authored: resource generation
+  # must not replace an asset that has been adjusted independently.
+  continue
+ img=Image.new('RGBA',(16,16));d=ImageDraw.Draw(img)
+ random.seed(481)
+ for i in range(46):
+  x=random.randrange(2,14);y=random.randrange(5,13)
+  if abs(x-8)+abs(y-9)<8:d.point((x,y),fill=random.choice(['#dc7770','#b84f59','#843540','#f0a08c']))
  texture(f'item/{name}',img)
 for face in ['side','top','front','front_on']:
  random.seed(112)
