@@ -107,11 +107,12 @@ public final class MachiningTableEntity extends BlockEntity implements MenuProvi
         }
 
         int maxOperations = input.item().getCount() / recipe.inputCount();
+        // Each queued operation must have room in the output slot. Otherwise later
+        // output changes could strand work that was accepted while the slot was blocked.
+        int outputCapacity = outputSpace(result) / result.getCount();
         int additional = batch
-                ? Math.min(maxOperations, outputSpace(result) / result.getCount()) - remaining
-                : Math.min(1, maxOperations - remaining);
-        // Single clicks may start a blocked job, but queued work stays bounded to one output stack.
-        additional = Math.min(additional, outputLimit(result) / result.getCount() - remaining);
+                ? Math.min(maxOperations, outputCapacity) - remaining
+                : Math.min(1, Math.min(maxOperations, outputCapacity) - remaining);
         if (additional <= 0) {
             LOGGER.info("Cannot queue machining recipe {}: no additional operations available; batch={}, inputCount={}, inputPerOperation={}, remaining={}, outputSpace={}, outputLimit={}, pos={}",
                     holder.id(), batch, input.item().getCount(), recipe.inputCount(), remaining,
