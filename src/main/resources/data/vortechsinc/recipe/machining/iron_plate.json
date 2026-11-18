@@ -1,0 +1,10 @@
+{
+  "type": "vortechsinc:machining",
+  "ingredient": "minecraft:iron_ingot",
+  "input_count": 1,
+  "result": {
+    "id": "vortechsinc:iron_plate",
+    "count": 1
+  },
+  "processing_time": 20
+}

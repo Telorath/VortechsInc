@@ -72,9 +72,15 @@ def generate(write, texture, lang):
     write(f'assets/vortechsinc/blockstates/{name}.json', {'variants': variants})
     write(f'assets/vortechsinc/models/item/{name}.json', {'parent': f'vortechsinc:block/{name}'})
     recipes = {
-        'red_copper_power_cell': ([' R ', 'RIR', ' R '], {'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot'}),
-        'red_copper_drill': ([' II', ' RI', 'R  '], {'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot'}),
+        'red_copper_power_cell': ([' P ', 'RIP'], {'P': 'vortechsinc:red_copper_plate', 'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot'}),
+        'red_copper_drill': ([' IG', ' CI', 'R  '], {'I': 'vortechsinc:iron_rod', 'G': 'vortechsinc:iron_gear',
+                                                 'C': 'vortechsinc:copper_coil', 'R': '#c:ingots/red_copper'}),
         name: (['RIR', 'ICI', 'RIR'], {'R': '#c:ingots/red_copper', 'I': 'minecraft:iron_ingot', 'C': 'vortechsinc:red_copper_cable'}),
+    }
+    unlock_items = {
+        'red_copper_power_cell': 'vortechsinc:red_copper_plate',
+        'red_copper_drill': 'vortechsinc:iron_gear',
+        name: 'vortechsinc:red_copper_ingot',
     }
     for item, (pattern, key) in recipes.items():
         write(f'data/vortechsinc/recipe/{item}.json', {
@@ -82,7 +88,7 @@ def generate(write, texture, lang):
             'result': {'id': f'vortechsinc:{item}', 'count': 1}})
         write(f'data/vortechsinc/advancement/recipes/{item}.json', {
             'parent': 'minecraft:recipes/root', 'criteria': {'has_ingredient': {
-                'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': ['vortechsinc:red_copper_ingot']}]}}},
+                'trigger': 'minecraft:inventory_changed', 'conditions': {'items': [{'items': [unlock_items[item]]}]}}},
             'requirements': [['has_ingredient']], 'rewards': {'recipes': [f'vortechsinc:{item}']}})
     write(f'data/vortechsinc/loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{
         'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'vortechsinc:{name}'}],

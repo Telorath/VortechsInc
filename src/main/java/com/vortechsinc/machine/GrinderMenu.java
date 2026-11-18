@@ -22,10 +22,12 @@ public final class GrinderMenu extends AbstractContainerMenu {
         Slot slot = slots.get(index); if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index < 2) { if (!moveItemStackTo(stack, 2, 38, true)) return ItemStack.EMPTY; }
-        else if (entity.canGrind(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
+        else if (entity.canGrind(stack)) { slots.getFirst().safeInsert(stack); }
         else if (index < 29) { if (!moveItemStackTo(stack, 29, 38, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(stack, 2, 29, false)) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
-        if (stack.getCount() == original.getCount()) return ItemStack.EMPTY; slot.onTake(player, stack); return original;
+        if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
+        slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
+        slot.onTake(player, stack);
+        return original;
     }
 }

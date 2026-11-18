@@ -1,0 +1,10 @@
+{
+  "type": "vortechsinc:machining",
+  "ingredient": "vortechsinc:red_copper_ingot",
+  "input_count": 1,
+  "result": {
+    "id": "vortechsinc:red_copper_gear",
+    "count": 1
+  },
+  "processing_time": 20
+}

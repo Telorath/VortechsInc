@@ -3,6 +3,8 @@ package com.vortechsinc;
 import com.vortechsinc.machine.*;
 import com.vortechsinc.equipment.*;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
 import com.vortechsinc.power.*;
@@ -39,6 +41,10 @@ public final class VortechsInc {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ID);
     public static final DeferredHolder<RecipeType<?>, RecipeType<GrindingRecipe>> GRINDING_TYPE = RECIPE_TYPES.register("grinding", () -> new RecipeType<>() {});
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<GrindingRecipe>> GRINDING_SERIALIZER = RECIPE_SERIALIZERS.register("grinding", () -> GrindingRecipe.SERIALIZER);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<MachiningRecipe>> MACHINING_TYPE =
+            RECIPE_TYPES.register("machining", () -> new RecipeType<>() {});
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MachiningRecipe>> MACHINING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("machining", () -> MachiningRecipe.SERIALIZER);
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_CHARGE = COMPONENTS.register("cell_charge",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final java.util.function.Supplier<DataComponentType<Long>> CELL_TRANSFER_TICK = COMPONENTS.register("cell_transfer_tick",
@@ -66,6 +72,17 @@ public final class VortechsInc {
     public static final DeferredItem<Item> GOLD_DUST = ITEMS.registerSimpleItem("gold_dust");
     public static final DeferredItem<Item> COPPER_DUST = ITEMS.registerSimpleItem("copper_dust");
     public static final DeferredItem<Item> RED_COPPER_DUST = ITEMS.registerSimpleItem("red_copper_dust");
+    private static final List<DeferredItem<Item>> MACHINED_PARTS = registerMachinedParts();
+    public static final DeferredBlock<MachiningTableBlock> MACHINING_TABLE = BLOCKS.register("machining_table", () ->
+            new MachiningTableBlock(BlockBehaviour.Properties.of()
+                    .setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "machining_table")))
+                    .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()));
+    public static final DeferredItem<BlockItem> MACHINING_TABLE_ITEM = ITEMS.registerSimpleBlockItem(MACHINING_TABLE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachiningTableEntity>> MACHINING_TABLE_ENTITY =
+            ENTITIES.register("machining_table", () -> new BlockEntityType<>(MachiningTableEntity::new, MACHINING_TABLE.get()));
+    public static final DeferredHolder<MenuType<?>, MenuType<MachiningTableMenu>> MACHINING_TABLE_MENU =
+            MENUS.register("machining_table", () -> IMenuTypeExtension.create(
+                    (id, inv, data) -> new MachiningTableMenu(id, inv, data.readBlockPos())));
     public static final DeferredBlock<ElectricFurnaceBlock> FURNACE = BLOCKS.register("electric_furnace", () -> new ElectricFurnaceBlock(
             BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "electric_furnace")))
                     .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
@@ -100,6 +117,16 @@ public final class VortechsInc {
     public static final DeferredHolder<MenuType<?>, MenuType<ElectricFurnaceMenu>> FURNACE_MENU = MENUS.register(
             "electric_furnace", () -> IMenuTypeExtension.create((id, inv, data) -> new ElectricFurnaceMenu(id, inv, data.readBlockPos())));
 
+    private static List<DeferredItem<Item>> registerMachinedParts() {
+        var parts = new ArrayList<DeferredItem<Item>>();
+        for (String material : List.of("iron", "copper", "gold", "red_copper")) {
+            for (String shape : List.of("plate", "rod", "gear", "coil")) {
+                parts.add(ITEMS.registerSimpleItem(material + "_" + shape));
+            }
+        }
+        return List.copyOf(parts);
+    }
+
     public VortechsInc(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MiningCharges::endTick);
         COMPONENTS.register(bus);
@@ -107,6 +134,8 @@ public final class VortechsInc {
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.vortechsinc"))
                 .icon(() -> INGOT.toStack()).displayItems((params, out) -> {
                     out.accept(BLEND); out.accept(INGOT); out.accept(IRON_DUST); out.accept(GOLD_DUST); out.accept(COPPER_DUST); out.accept(RED_COPPER_DUST);
+                    MACHINED_PARTS.forEach(out::accept);
+                    out.accept(MACHINING_TABLE_ITEM);
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHARGER_ITEM);
                 }).build());
@@ -115,6 +144,8 @@ public final class VortechsInc {
     }
 
     private void capabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, MACHINING_TABLE_ENTITY.get(),
+                (entity, side) -> entity.isRemoved() ? null : entity.energy);
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new CellEnergy(access), POWER_CELL);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.energy());
         event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.automation(side));

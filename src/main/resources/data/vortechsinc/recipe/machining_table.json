@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    " C ",
+    "IRI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "#c:ingots/red_copper",
+    "C": "minecraft:crafting_table"
+  },
+  "result": {
+    "id": "vortechsinc:machining_table",
+    "count": 1
+  }
+}

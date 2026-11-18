@@ -31,8 +31,9 @@ public final class GrinderEntity extends BlockEntity implements MenuProvider {
     private int progress, duration;
     private ResourceKey<Recipe<?>> activeRecipe;
     private final Map<Identifier, Integer> recipesUsed = new HashMap<>();
+    // Chunk loading restores the input before the entity has a level or recipe manager.
     public final LegacyInventory items = new LegacyInventory(2,
-            (slot, stack) -> slot == 0 ? level != null && level.isClientSide() || canGrind(stack) : slot == 1,
+            (slot, stack) -> slot == 0 ? level == null || level.isClientSide() || canGrind(stack) : slot == 1,
             slot -> 64, this::setChanged);
     public final TrackedEnergyHandler energy = new TrackedEnergyHandler(CAPACITY, 200, 0, 200, 0,
             () -> level == null ? 0 : level.getGameTime(), this::setChanged);

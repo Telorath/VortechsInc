@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " R ",
-    "RIR",
-    " R "
+    " P ",
+    "RIP"
   ],
   "key": {
+    "P": "vortechsinc:red_copper_plate",
     "R": "#c:ingots/red_copper",
     "I": "minecraft:iron_ingot"
   },

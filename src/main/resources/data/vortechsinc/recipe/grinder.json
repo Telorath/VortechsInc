@@ -2,14 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "RIR",
-    "IFI",
-    "RIR"
+    "PCP",
+    "IRI",
+    "P P"
   ],
   "key": {
-    "R": "#c:ingots/red_copper",
-    "I": "minecraft:iron_ingot",
-    "F": "minecraft:iron_block"
+    "P": "vortechsinc:iron_plate",
+    "C": "vortechsinc:copper_coil",
+    "I": "vortechsinc:iron_rod",
+    "R": "#c:ingots/red_copper"
   },
   "result": {
     "id": "vortechsinc:grinder",

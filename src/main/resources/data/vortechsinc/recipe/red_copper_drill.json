@@ -2,13 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    " II",
-    " RI",
+    " IG",
+    " CI",
     "R  "
   ],
   "key": {
-    "R": "#c:ingots/red_copper",
-    "I": "minecraft:iron_ingot"
+    "I": "vortechsinc:iron_rod",
+    "G": "vortechsinc:iron_gear",
+    "C": "vortechsinc:copper_coil",
+    "R": "#c:ingots/red_copper"
   },
   "result": {
     "id": "vortechsinc:red_copper_drill",

@@ -191,14 +191,19 @@ public final class EquipmentGameTests {
     }
     public static void equipmentRecipes(GameTestHelper h) {
         String[] names = {"red_copper_power_cell", "red_copper_drill", "red_copper_charging_station"};
-        String[][] patterns = {{" R ", "RIR", " R "}, {" II", " RI", "R  "}, {"RIR", "ICI", "RIR"}};
+        String[][] patterns = {{" P ", "RIP"}, {" DG", " WD", "R  "}, {"RIR", "ICI", "RIR"}};
         for (int recipe = 0; recipe < names.length; recipe++) {
             var grid = new java.util.ArrayList<ItemStack>();
             for (String row : patterns[recipe]) for (char material : row.toCharArray()) grid.add(switch(material) {
                 case 'R' -> VortechsInc.INGOT.toStack(); case 'I' -> new ItemStack(Items.IRON_INGOT);
-                case 'C' -> VortechsInc.CABLE_ITEM.toStack(); default -> ItemStack.EMPTY;
+                case 'C' -> VortechsInc.CABLE_ITEM.toStack();
+                case 'P' -> partStack("red_copper_plate");
+                case 'D' -> partStack("iron_rod");
+                case 'G' -> partStack("iron_gear");
+                case 'W' -> partStack("copper_coil");
+                default -> ItemStack.EMPTY;
             });
-            var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+            var input = net.minecraft.world.item.crafting.CraftingInput.of(3, patterns[recipe].length, grid);
             var match = h.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, h.getLevel()).orElseThrow();
             var result = match.value().assemble(input);
             h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result.getItem()).getPath().equals(names[recipe]) && result.getCount() == 1, "Equipment recipe " + names[recipe]);
@@ -206,6 +211,11 @@ public final class EquipmentGameTests {
             if (recipe == 1) h.assertTrue(PowerCells.installed(result).isEmpty(), "Crafted drill has no cell");
         }
         h.succeed();
+    }
+
+    private static ItemStack partStack(String name) {
+        var id = net.minecraft.resources.Identifier.fromNamespaceAndPath(VortechsInc.ID, name);
+        return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(id));
     }
 
     public static void stationMenusShareOneCell(GameTestHelper h) {

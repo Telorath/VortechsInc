@@ -35,6 +35,8 @@ public final class GameTestRegistration {
             test("station_menus_share_one_cell", EquipmentGameTests::stationMenusShareOneCell),
             test("offhand_menu_and_close_preserve_cells", EquipmentGameTests::offhandMenuAndClosePreserveCells),
             test("alloy_recipes", FurnaceGameTests::alloyRecipes),
+            test("machining_all_parts", MachiningTableGameTests::allParts),
+            test("machining_batch_persistence", MachiningTableGameTests::batchPersistenceAndStaleClick),
             test("grinder_recipes_and_processing", GrinderGameTests::recipesAndProcessing),
             test("grinder_pauses_and_automation", GrinderGameTests::pausesAndAutomation),
             test("grinder_persistence_and_hoppers", GrinderGameTests::persistenceAndHoppers, 180),

@@ -1,6 +1,6 @@
 # Vortechs Inc
 
-A Minecraft **26.3** tech mod built with **NeoForge 26.3.0.101**. Vortechs Inc adds Red Copper equipment, rechargeable cells, a generator, cable, Electric Furnace, and an FE-powered Grinder. No other mod is needed for power. See [verification status](docs/VERIFICATION.md).
+A Minecraft **26.3** tech mod built with **NeoForge 26.3.0.101**. Vortechs Inc adds Red Copper equipment, rechargeable cells, a generator, cable, Electric Furnace, and two FE-powered manufacturing machines. No other mod is needed for power. See [verification status](docs/VERIFICATION.md).
 
 ## Play
 
@@ -16,9 +16,31 @@ For a self-contained setup, connect any face of a Fuel Generator to any face of 
 
 The furnace accepts ordinary smelting recipes, including datapack recipes, at half their normal cooking time (rounded up). It spends **20 FE per processing tick**, receives at most **200 FE per tick across all faces and transfers**, and holds **20,000 FE**. Standard 200-tick smelting takes 100 ticks and 2,000 FE. Fuel items are unnecessary. It pauses without consuming FE when power is insufficient or output is blocked.
 
-Surround an iron block with four iron ingots and four Red Copper Ingots to craft an **Industrial Grinder**. Power it like the Electric Furnace, then put ores, raw iron/gold/copper, or Red Copper Blend/Ingots in its input. Vanilla iron, gold, and copper ores (including deepslate variants) and raw metals produce two matching dust; Red Copper materials produce Red Copper Dust. Grinding recipes take 100 ticks and 2,000 FE by default. Dusts are separate materials and do not replace vanilla ingots or the existing smelting progression.
+## Manufacturing
 
-Inventory, FE, progress, and unclaimed recipe XP persist in the world. Taking output manually claims accumulated XP, including XP earned while hoppers removed previous results. Breaking the furnace releases its contents and pending XP. A pickaxe recovers the machine; stored FE and partial progress are lost on breaking. There are no upgrades or configurable sides in v0.2.
+Craft the **Machining Table** with four iron ingots, two Red Copper Ingots, and a crafting table. Use the pattern below (`I` = iron ingot, `R` = Red Copper Ingot, `T` = crafting table).
+
+```text
+IRI
+ T
+IRI
+```
+
+Power the table directly from the Fuel Generator or through Red Copper Cable. Insert iron, copper, gold, or Red Copper ingots. Click the desired Plate, Rod, Gear, or Coil to queue one part. Shift-click to fill the available output space with a batch limited by the input on hand. Each part takes one ingot, 20 ticks, and 400 FE. The table accepts up to 200 FE/t and stores 20,000 FE.
+
+The table saves its inventory, charge, and pending work. It pauses on low power or a blocked output and cancels pending work if the input can no longer supply the queue. Load and collect items through the screen. Breaking the block drops its inventory and discards stored FE and partial progress. Use a pickaxe to recover it.
+
+Craft the **Industrial Grinder** from four iron plates, two iron rods, one copper coil, and one Red Copper Ingot (`P` = iron plate, `D` = iron rod, `C` = copper coil, `R` = Red Copper Ingot).
+
+```text
+PCP
+DRD
+P P
+```
+
+Power it like the Electric Furnace, then put ores, raw iron/gold/copper, or Red Copper Blend/Ingots in its input. Vanilla iron, gold, and copper ores (including deepslate variants) and raw metals produce two matching dust; Red Copper materials produce Red Copper Dust. Grinding recipes take 100 ticks and 2,000 FE by default. Dusts are separate materials and do not replace vanilla ingots or the existing smelting progression.
+
+The Electric Furnace saves its inventory, FE, progress, and unclaimed recipe XP in the world. Taking output manually claims accumulated XP, including XP earned while hoppers removed previous results. Breaking the furnace releases its contents and pending XP. A pickaxe recovers the machine; stored FE and partial progress are lost on breaking. There are no upgrades or configurable sides in v0.2.
 
 ## Self-contained early power
 
@@ -48,13 +70,13 @@ Each **Red Copper Power Cell** stores **12,800 FE**, shared by all tools of this
 
 Empty cells stack to **64**; full cells form a separate stack of **64**. Partially charged cells stay individually, even when their charge matches. Newly crafted cells are empty and drills have no installed cell. Individual loose cells accept standard FE from compatible external item chargers, up to 200 FE/t; multi-cell stacks cannot be charged in place. The drill itself cannot receive FE, and cells do not export FE into machines.
 
-Craft each item with these patterns (`R` = Red Copper Ingot, `I` = iron ingot, `C` = Red Copper Cable). Each recipe produces one item:
+Craft each item with these patterns. `R` is a Red Copper Ingot, `I` an iron ingot, `C` a Red Copper Cable, `P` a Red Copper plate, `D` an iron rod, `G` an iron gear, and `W` a copper coil.
 
 ```text
 Power Cell     Drill          Charging Station
- R              II            RIR
-RIR             RI            ICI
- R             R              RIR
+ P              DG            RIR
+RIP             WD            ICI
+               R              RIR
 ```
 
 The **Red Copper Charging Station** holds **exactly one cell**, with no second slot or internal FE buffer. Connect any face to a generator or Red Copper Cable and insert a cell through its screen. It accepts up to **200 FE/t total across all faces** directly into that cell. Empty or full stations accept no FE. A full charge takes **16 seconds** from one generator (40 FE/t) or **3.2 seconds** with a sustained 200 FE/t supply; cable capacity and other consumers still apply.

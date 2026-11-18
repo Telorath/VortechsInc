@@ -1,6 +1,8 @@
 package com.vortechsinc;
 
+import com.mojang.authlib.GameProfile;
 import com.vortechsinc.machine.GrinderEntity;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -10,6 +12,7 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
 public final class GrinderGameTests {
     private static final BlockPos POS = new BlockPos(2, 2, 2);
@@ -39,7 +42,15 @@ public final class GrinderGameTests {
         var g=grinder(h); GameTestSupport.seed(g.energy,2000); g.items.setStackInSlot(0,new ItemStack(Items.RAW_IRON,2)); ticks(h,g,99);
         h.assertTrue(g.items.getStackInSlot(1).isEmpty() && GameTestSupport.amount(g.energy)==20,"No early output; consumes 20 FE/tick");
         ticks(h,g,1); h.assertTrue(g.items.getStackInSlot(1).is(VortechsInc.IRON_DUST.get()) && g.items.getStackInSlot(1).getCount()==2,"Produces dust at recipe completion");
-        h.assertTrue(g.items.getStackInSlot(0).getCount()==1 && GameTestSupport.amount(g.energy)==0,"Consumes one input and exact energy"); h.succeed();
+        h.assertTrue(g.items.getStackInSlot(0).getCount()==1 && GameTestSupport.amount(g.energy)==0,"Consumes one input and exact energy");
+        var player = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "GrinderMenuTest"));
+        var inventory = player.getInventory();
+        inventory.setItem(9, new ItemStack(Items.RAW_IRON, 64));
+        var menu = g.createMenu(1, inventory, player);
+        menu.quickMoveStack(player, 2);
+        h.assertTrue(g.items.getStackInSlot(0).getCount() == 64 && inventory.getItem(9).getCount() == 1,
+                "Shift-clicking into an existing input stack preserves all items");
+        h.succeed();
     }
 
     private static void assertGrinding(GameTestHelper h, net.minecraft.world.item.Item input, net.minecraft.world.item.Item output, int count) {
@@ -65,8 +76,9 @@ public final class GrinderGameTests {
 
     public static void persistenceAndHoppers(GameTestHelper h) {
         var g=grinder(h); GameTestSupport.seed(g.energy,3000); g.items.setStackInSlot(0,new ItemStack(Items.RAW_GOLD,2)); ticks(h,g,125);
-        var tag=g.saveWithoutMetadata(h.getLevel().registryAccess()); var restored=new GrinderEntity(g.getBlockPos(),g.getBlockState()); restored.setLevel(h.getLevel());
+        var tag=g.saveWithoutMetadata(h.getLevel().registryAccess()); var restored=new GrinderEntity(g.getBlockPos(),g.getBlockState());
         restored.loadWithComponents(GameTestSupport.valueInput(h.getLevel().registryAccess(),tag));
+        restored.setLevel(h.getLevel());
         h.assertTrue(GameTestSupport.amount(restored.energy)==500 && restored.data.get(0)==25,"Energy and partial progress survive save/load");
         ticks(h,restored,75); h.assertTrue(restored.items.getStackInSlot(1).is(VortechsInc.GOLD_DUST.get()) && restored.items.getStackInSlot(1).getCount()==2,"Resumes and completes after load");
         g.items.setStackInSlot(0,ItemStack.EMPTY); g.items.setStackInSlot(1,ItemStack.EMPTY); GameTestSupport.seed(g.energy,5000);
