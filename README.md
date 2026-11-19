@@ -83,6 +83,16 @@ The **Red Copper Charging Station** holds **exactly one cell**, with no second s
 
 A hopper above or beside inserts one non-full cell from its external stack. A hopper below extracts only a full cell. Waiting cells remain outside the station, so automation does not add stack buffering to this tier. Players may manually insert a full cell or remove a partial one. The screen shows charge and empty, charging, waiting-for-power, or full status. Inventory and cell charge persist across saves. Breaking the station releases the installed cell with its charge intact; a pickaxe recovers the station.
 
+## Portable Wall Climber
+
+Craft one from four iron plates, two iron gears, one iron rod, one copper coil and one Red Copper plate. Right-click the side of a flat wall from solid footing to deploy it. Right-click the cage with a Red Copper Power Cell to install it, then right-click with an empty hand to board.
+
+Hold forward to ascend and back to descend. The brake holds when you release the controls, the path is blocked, or the cell runs out. Travel costs 8 FE per tick at 2 blocks per second. While stopped, hold a spare cell in your main hand and press **V** (rebindable) to exchange it with the installed cell.
+
+Press Sneak from the seat to exit onto a nearby landing. The climber stops at the last supported position at the cliff lip, where you can exit if the ledge is clear. Bring a spare cell if there is no landing along the route. Removing the wall puts the climber into a braked state until support is restored.
+
+Sneak-right-click the empty cage from a landing to pack it. The packed climber retains its cell. Sneak-use the packed item to remove the cell for charging. Only the player who deployed the climber can operate or pack it.
+
 ## Develop and verify
 
 The official [NeoForge ModDevGradle MDK](https://github.com/NeoForgeMDKs/MDK-26.3-ModDevGradle) is the project foundation. The Gradle wrapper is pinned and the Java 25 compiler/runtime toolchain resolves automatically through Foojay. The wrapper itself requires a compatible installed JVM; Java 25 is recommended.

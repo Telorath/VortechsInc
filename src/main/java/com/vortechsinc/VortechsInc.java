@@ -12,6 +12,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -34,6 +36,7 @@ public final class VortechsInc {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     public static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    public static final DeferredRegister<EntityType<?>> WORLD_ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, ID);
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, ID);
@@ -55,6 +58,15 @@ public final class VortechsInc {
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<DrillItem> DRILL = ITEMS.register("red_copper_drill", key -> new DrillItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
+    public static final DeferredItem<WallClimberItem> WALL_CLIMBER = ITEMS.register("portable_wall_climber", key ->
+            new WallClimberItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
+    public static final DeferredHolder<EntityType<?>, EntityType<WallClimberEntity>> WALL_CLIMBER_ENTITY =
+            WORLD_ENTITIES.register("portable_wall_climber", key ->
+                    EntityType.Builder.of(WallClimberEntity::new, MobCategory.MISC)
+                            .sized(WallClimberEntity.WIDTH, WallClimberEntity.DECK_HEIGHT)
+                            .passengerAttachments(WallClimberEntity.DECK_HEIGHT)
+                            .updateInterval(1)
+                            .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
     public static final DeferredBlock<ChargingStationBlock> CHARGER = BLOCKS.register("red_copper_charging_station", () -> new ChargingStationBlock(
             BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "red_copper_charging_station")))
                     .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
@@ -66,6 +78,9 @@ public final class VortechsInc {
             "red_copper_charging_station", () -> IMenuTypeExtension.create((id, inv, data) -> new ChargingStationMenu(id, inv, data.readBlockPos())));
     public static final DeferredHolder<MenuType<?>, MenuType<DrillMenu>> DRILL_MENU = MENUS.register(
             "red_copper_drill", () -> IMenuTypeExtension.create((id, inv, data) -> new DrillMenu(id, inv, data.readVarInt())));
+    public static final DeferredHolder<MenuType<?>, MenuType<WallClimberMenu>> WALL_CLIMBER_MENU = MENUS.register(
+            "portable_wall_climber", () -> IMenuTypeExtension.create((id, inv, data) ->
+                    new WallClimberMenu(id, inv, data.readByte(), data.readVarInt())));
     public static final DeferredItem<Item> BLEND = ITEMS.registerSimpleItem("red_copper_blend");
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("red_copper_ingot");
     public static final DeferredItem<Item> IRON_DUST = ITEMS.registerSimpleItem("iron_dust");
@@ -130,6 +145,8 @@ public final class VortechsInc {
     public VortechsInc(IEventBus bus) {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MiningCharges::endTick);
         COMPONENTS.register(bus);
+        WORLD_ENTITIES.register(bus);
+        bus.addListener(WallClimberControl::register);
         BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus);
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.vortechsinc"))
                 .icon(() -> INGOT.toStack()).displayItems((params, out) -> {
@@ -138,6 +155,7 @@ public final class VortechsInc {
                     out.accept(MACHINING_TABLE_ITEM);
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHARGER_ITEM);
+                    out.accept(WALL_CLIMBER);
                 }).build());
         TABS.register(bus);
         bus.addListener(this::capabilities);

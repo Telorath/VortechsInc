@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "GCG",
+    "PDP"
+  ],
+  "key": {
+    "P": "vortechsinc:iron_plate",
+    "R": "vortechsinc:red_copper_plate",
+    "G": "vortechsinc:iron_gear",
+    "C": "vortechsinc:copper_coil",
+    "D": "vortechsinc:iron_rod"
+  },
+  "result": {
+    "id": "vortechsinc:portable_wall_climber",
+    "count": 1
+  }
+}

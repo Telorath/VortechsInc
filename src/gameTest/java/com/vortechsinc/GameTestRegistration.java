@@ -1,5 +1,6 @@
 package com.vortechsinc;
 
+import com.vortechsinc.equipment.WallClimberGameTests;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
@@ -19,9 +20,14 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 /** Registers the 26.3 function-based equivalents of the former annotation-discovered GameTests. */
 @EventBusSubscriber(modid = VortechsInc.ID)
 public final class GameTestRegistration {
-    private record Test(String id, Consumer<GameTestHelper> function, int timeout) {}
+    private record Test(String id, Consumer<GameTestHelper> function, int timeout, String structure) {}
 
     private static final List<Test> TESTS = List.of(
+            climberTest("wall_climber_brake_and_battery", WallClimberGameTests::brakeAndBattery),
+            climberTest("wall_climber_terrain_contact", WallClimberGameTests::terrainContact),
+            climberTest("wall_climber_clearance_and_landing", WallClimberGameTests::clearanceAndLanding),
+            climberTest("wall_climber_ownership_and_storage", WallClimberGameTests::ownershipAndStorage),
+            climberTest("wall_climber_input_timeout", WallClimberGameTests::inputTimeout),
             test("cell_states_and_energy_capability", EquipmentGameTests::cellStatesAndEnergyCapability),
             test("station_single_cell_and_sided_automation", EquipmentGameTests::stationSingleCellAndSidedAutomation),
             test("station_shared_budget_and_persistence", EquipmentGameTests::stationSharedBudgetAndPersistence),
@@ -71,7 +77,11 @@ public final class GameTestRegistration {
     }
 
     private static Test test(String id, Consumer<GameTestHelper> function, int timeout) {
-        return new Test(id, function, timeout);
+        return new Test(id, function, timeout, "empty");
+    }
+
+    private static Test climberTest(String id, Consumer<GameTestHelper> function) {
+        return new Test(id, function, 100, "wall_climber_test_space");
     }
 
     private static Identifier id(String path) {
@@ -95,7 +105,7 @@ public final class GameTestRegistration {
                 id("default_test_environment"), new TestEnvironmentDefinition.AllOf(List.of()));
         for (Test test : TESTS) {
             TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(
-                    environment, id("empty"), test.timeout, 0, true, Rotation.NONE);
+                    environment, id(test.structure), test.timeout, 0, true, Rotation.NONE);
             event.registerTest(id(test.id), info -> new FunctionGameTestInstance(functionKey(test), info), data);
         }
     }
