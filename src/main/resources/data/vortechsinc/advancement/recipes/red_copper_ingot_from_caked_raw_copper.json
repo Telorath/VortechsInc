@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ingredient": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "vortechsinc:redstone_caked_raw_copper"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [["has_ingredient"]],
+  "rewards": {
+    "recipes": [
+      "vortechsinc:red_copper_ingot_from_caked_raw_copper",
+      "vortechsinc:red_copper_ingot_from_caked_raw_copper_blasting"
+    ]
+  }
+}

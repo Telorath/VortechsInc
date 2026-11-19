@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "minecraft:copper_ingot",
+    "minecraft:raw_copper",
     "minecraft:redstone"
   ],
   "result": {
-    "id": "vortechsinc:red_copper_blend",
+    "id": "vortechsinc:redstone_caked_raw_copper",
     "count": 1
   }
 }

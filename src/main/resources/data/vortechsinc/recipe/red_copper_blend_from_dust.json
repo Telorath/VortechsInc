@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "vortechsinc:copper_dust",
+    "vortechsinc:copper_dust",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "vortechsinc:red_copper_blend",
+    "count": 2
+  }
+}

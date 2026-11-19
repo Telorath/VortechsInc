@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "vortechsinc:redstone_caked_raw_copper",
+  "result": {
+    "id": "vortechsinc:red_copper_ingot"
+  },
+  "experience": 0.1,
+  "cookingtime": 200
+}

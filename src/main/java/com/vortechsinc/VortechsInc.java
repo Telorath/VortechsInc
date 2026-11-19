@@ -82,6 +82,7 @@ public final class VortechsInc {
             "portable_wall_climber", () -> IMenuTypeExtension.create((id, inv, data) ->
                     new WallClimberMenu(id, inv, data.readByte(), data.readVarInt())));
     public static final DeferredItem<Item> BLEND = ITEMS.registerSimpleItem("red_copper_blend");
+    public static final DeferredItem<Item> REDSTONE_CAKED_RAW_COPPER = ITEMS.registerSimpleItem("redstone_caked_raw_copper");
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("red_copper_ingot");
     public static final DeferredItem<Item> IRON_DUST = ITEMS.registerSimpleItem("iron_dust");
     public static final DeferredItem<Item> GOLD_DUST = ITEMS.registerSimpleItem("gold_dust");
