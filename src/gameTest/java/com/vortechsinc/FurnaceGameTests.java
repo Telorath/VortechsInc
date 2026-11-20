@@ -27,15 +27,33 @@ public final class FurnaceGameTests {
     }
     public static void alloyRecipes(GameTestHelper h) {
         var manager = h.getLevel().recipeAccess();
-        var smelt = manager.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(VortechsInc.BLEND.toStack()), h.getLevel()).orElseThrow();
-        h.assertTrue(smelt.value().cookingTime() == 200 && smelt.value().experience() == .1F, "Blend smelting balance");
-        h.assertTrue(smelt.value().assemble(new SingleRecipeInput(VortechsInc.BLEND.toStack())).is(VortechsInc.INGOT.get()), "Smelting output");
-        var blast = manager.getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(VortechsInc.BLEND.toStack()), h.getLevel()).orElseThrow();
-        h.assertTrue(blast.value().cookingTime() == 100, "Blasting time");
+        var rawGrid = CraftingInput.of(2, 1, java.util.List.of(new ItemStack(Items.RAW_COPPER), new ItemStack(Items.REDSTONE)));
+        var rawRecipe = manager.getRecipeFor(RecipeType.CRAFTING, rawGrid, h.getLevel())
+                .orElseThrow(() -> new IllegalStateException("Missing caked raw copper recipe"));
+        ItemStack cakedCopper = rawRecipe.value().assemble(rawGrid);
+        h.assertTrue(cakedCopper.is(VortechsInc.REDSTONE_CAKED_RAW_COPPER.get()) && cakedCopper.getCount() == 1,
+                "Raw copper and redstone craft one caked raw copper");
+
+        var dustGrid = CraftingInput.of(3, 1, java.util.List.of(
+                VortechsInc.COPPER_DUST.toStack(), VortechsInc.COPPER_DUST.toStack(), new ItemStack(Items.REDSTONE)));
+        var dustRecipe = manager.getRecipeFor(RecipeType.CRAFTING, dustGrid, h.getLevel())
+                .orElseThrow(() -> new IllegalStateException("Missing copper dust blend recipe"));
+        ItemStack blend = dustRecipe.value().assemble(dustGrid);
+        h.assertTrue(blend.is(VortechsInc.BLEND.get()) && blend.getCount() == 2,
+                "Two copper dust and redstone craft two Red Copper Blend");
+
+        for (ItemStack precursor : java.util.List.of(cakedCopper, blend)) {
+            var input = new SingleRecipeInput(precursor.copyWithCount(1));
+            var smelt = manager.getRecipeFor(RecipeType.SMELTING, input, h.getLevel())
+                    .orElseThrow(() -> new IllegalStateException("Missing smelting recipe for " + precursor));
+            h.assertTrue(smelt.value().cookingTime() == 200 && smelt.value().experience() == .1F
+                    && smelt.value().assemble(input).is(VortechsInc.INGOT.get()), "Red Copper smelting for " + precursor);
+            var blast = manager.getRecipeFor(RecipeType.BLASTING, input, h.getLevel())
+                    .orElseThrow(() -> new IllegalStateException("Missing blasting recipe for " + precursor));
+            h.assertTrue(blast.value().cookingTime() == 100 && blast.value().experience() == .1F
+                    && blast.value().assemble(input).is(VortechsInc.INGOT.get()), "Red Copper blasting for " + precursor);
+        }
         h.assertTrue(VortechsInc.INGOT.toStack().is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, Identifier.parse("c:ingots/red_copper"))), "Common ingot tag");
-        var grid = CraftingInput.of(2, 2, java.util.List.of(new ItemStack(Items.COPPER_INGOT), new ItemStack(Items.REDSTONE), ItemStack.EMPTY, ItemStack.EMPTY));
-        var blend = manager.getRecipeFor(RecipeType.CRAFTING, grid, h.getLevel()).orElseThrow();
-        h.assertTrue(blend.value().assemble(grid).is(VortechsInc.BLEND.get()), "Blend crafting");
         var stacks = new java.util.ArrayList<ItemStack>();
         for (int i = 0; i < 9; i++) stacks.add(i == 4 ? new ItemStack(Items.FURNACE) : VortechsInc.INGOT.toStack());
         var machineGrid = CraftingInput.of(3, 3, stacks);

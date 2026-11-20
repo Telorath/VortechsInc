@@ -1,9 +1,16 @@
 package com.vortechsinc.equipment;
 
 import com.vortechsinc.VortechsInc;
+import io.netty.channel.ChannelFutureListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -105,7 +112,14 @@ public final class WallClimberGameTests {
     }
 
     public static void ownershipAndStorage(GameTestHelper h) {
-        Player owner = setup(h);
+        var owner = (ServerPlayer) h.makeMockServerPlayer(GameType.SURVIVAL);
+        setup(h, owner);
+        // Run server-side menu opening without a connected client.
+        new ServerGamePacketListenerImpl(h.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), owner,
+                CommonListenerCookie.createInitial(owner.getGameProfile(), false)) {
+            @Override
+            public void send(Packet<?> packet, ChannelFutureListener listener) {}
+        };
         WallClimberEntity cage = deploy(h, owner, 321);
         Player stranger = h.makeMockPlayer(GameType.SURVIVAL);
         stranger.setPos(owner.position());
@@ -128,8 +142,14 @@ public final class WallClimberGameTests {
         h.assertTrue(restored.isRemoved() && packed.is(VortechsInc.WALL_CLIMBER.get())
                 && PowerCells.charge(PowerCells.installed(packed)) == 321, "Shift-use reclaims one packed device with its cell");
         packed.getItem().use(level, owner, HAND);
-        h.assertTrue(PowerCells.installed(packed).isEmpty() && PowerCells.charge(owner.getInventory().getItem(1)) == 321,
-                "Packed cell returns to the inventory for recharging");
+        h.assertTrue(owner.containerMenu instanceof WallClimberMenu, "Sneak-use opens the packed climber cell menu");
+        var menu = (WallClimberMenu) owner.containerMenu;
+        h.assertTrue(menu.stillValid(owner) && PowerCells.charge(menu.getSlot(0).getItem()) == 321,
+                "The opened menu exposes the stored cell with its charge");
+        menu.quickMoveStack(owner, 0);
+        h.assertTrue(PowerCells.installed(packed).isEmpty() && owner.getInventory().contains(chargedCell(321)),
+                "Shift-click moves the charged cell out of the packed climber");
+        owner.closeContainer();
         h.succeed();
     }
 
@@ -152,13 +172,17 @@ public final class WallClimberGameTests {
     }
 
     private static Player setup(GameTestHelper h) {
+        Player owner = h.makeMockPlayer(GameType.SURVIVAL);
+        setup(h, owner);
+        return owner;
+    }
+
+    private static void setup(GameTestHelper h, Player owner) {
         for (int y = 0; y < 4; y++) h.setBlock(WALL.above(y), Blocks.STONE);
         h.setBlock(WALL.south().below(), Blocks.STONE);
         h.setBlock(WALL.south().south().below(), Blocks.STONE);
-        Player owner = h.makeMockPlayer(GameType.SURVIVAL);
         owner.setPos(Vec3.atBottomCenterOf(h.absolutePos(WALL.south().south())));
         owner.setOnGround(true);
-        return owner;
     }
 
     private static WallClimberEntity deploy(GameTestHelper h, Player owner, int charge) {

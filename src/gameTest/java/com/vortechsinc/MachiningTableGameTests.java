@@ -81,12 +81,22 @@ public final class MachiningTableGameTests {
 
         menu.getSlot(1).set(new ItemStack(Items.STONE));
         GameTestSupport.seed(table.energy, 1200);
-        helper.assertTrue(menu.clickMenuButton(player, menu.buttonId(0)), "Can select a part with output blocked");
+        helper.assertTrue(!menu.clickMenuButton(player, menu.buttonId(0)), "Rejects a single operation with blocked output");
         tick(helper, table, 1);
-        helper.assertTrue(table.energy.getAmountAsInt() == 1200, "Blocked output spends no FE");
+        menu.broadcastChanges();
+        helper.assertTrue(menu.remaining() == 0 && table.energy.getAmountAsInt() == 1200,
+                "Blocked output leaves the queue empty and spends no FE");
+
+        ItemStack coilStack = menu.choiceSlot(0).getItem();
+        menu.getSlot(1).set(coilStack.copyWithCount(coilStack.getMaxStackSize() - 1));
+        helper.assertTrue(menu.clickMenuButton(player, menu.buttonId(MachiningTableMenu.CHOICES_PER_PAGE)),
+                "Accepts a batch with room for one part");
+        menu.broadcastChanges();
+        helper.assertTrue(menu.remaining() == 1, "Batch queues only what fits in the output slot");
+
         menu.getSlot(1).set(ItemStack.EMPTY);
         helper.assertTrue(menu.clickMenuButton(player, menu.buttonId(MachiningTableMenu.CHOICES_PER_PAGE)),
-                "Batch fills remaining input without double-queuing the single operation");
+                "Expanding the batch uses the remaining input and keeps the existing operation");
         tick(helper, table, 25);
 
         var registries = helper.getLevel().registryAccess();
