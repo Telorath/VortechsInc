@@ -1,0 +1,9 @@
+{
+  "type": "vortechsinc:grinding",
+  "ingredient": "minecraft:cactus",
+  "result": {
+    "id": "vortechsinc:compressed_biomass",
+    "count": 1
+  },
+  "processing_time": 160
+}

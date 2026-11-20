@@ -1,0 +1,9 @@
+{
+  "type": "vortechsinc:grinding",
+  "ingredient": "minecraft:sugar_cane",
+  "result": {
+    "id": "vortechsinc:compressed_biomass",
+    "count": 1
+  },
+  "processing_time": 160
+}

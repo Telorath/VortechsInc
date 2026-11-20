@@ -15,6 +15,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.flag.FeatureFlags;
@@ -98,6 +101,10 @@ public final class VortechsInc {
     public static final DeferredItem<Item> GOLD_DUST = ITEMS.registerSimpleItem("gold_dust");
     public static final DeferredItem<Item> COPPER_DUST = ITEMS.registerSimpleItem("copper_dust");
     public static final DeferredItem<Item> RED_COPPER_DUST = ITEMS.registerSimpleItem("red_copper_dust");
+    public static final DeferredItem<Item> COMPRESSED_BIOMASS = ITEMS.register("compressed_biomass", key ->
+            new Item(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))
+                    .component(net.minecraft.core.component.DataComponents.COOKING_FUEL,
+                            new CookingFuel(new ResolvableInt.Constant(1_200), new ResolvableFloat.Constant(1.0F)))));
     private static final List<DeferredItem<Item>> MACHINED_PARTS = registerMachinedParts();
     public static final DeferredBlock<MachiningTableBlock> MACHINING_TABLE = BLOCKS.register("machining_table", () ->
             new MachiningTableBlock(BlockBehaviour.Properties.of()

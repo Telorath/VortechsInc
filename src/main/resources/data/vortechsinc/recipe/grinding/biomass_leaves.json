@@ -1,0 +1,9 @@
+{
+  "type": "vortechsinc:grinding",
+  "ingredient": "#minecraft:leaves",
+  "result": {
+    "id": "vortechsinc:compressed_biomass",
+    "count": 1
+  },
+  "processing_time": 160
+}

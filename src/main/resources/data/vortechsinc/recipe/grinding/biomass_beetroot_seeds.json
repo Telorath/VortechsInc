@@ -1,0 +1,9 @@
+{
+  "type": "vortechsinc:grinding",
+  "ingredient": "minecraft:beetroot_seeds",
+  "result": {
+    "id": "vortechsinc:compressed_biomass",
+    "count": 1
+  },
+  "processing_time": 160
+}
