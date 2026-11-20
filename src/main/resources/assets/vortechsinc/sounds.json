@@ -1,0 +1,4 @@
+{
+  "revolver_fire": { "sounds": ["minecraft:item.trident.throw"] },
+  "revolver_reload": { "sounds": ["minecraft:item.armor.equip_chain"] }
+}

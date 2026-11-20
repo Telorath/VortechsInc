@@ -20,6 +20,7 @@ public final class ClientEvents {
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(VortechsInc.WALL_CLIMBER_ENTITY.get(), WallClimberRenderer::new);
+        event.registerEntityRenderer(VortechsInc.REVOLVER_PROJECTILE.get(), RevolverProjectileRenderer::new);
     }
     private static void screens(RegisterMenuScreensEvent event) {
         event.<com.vortechsinc.power.ChargingStationMenu, CellScreen<com.vortechsinc.power.ChargingStationMenu>>register(VortechsInc.CHARGER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,

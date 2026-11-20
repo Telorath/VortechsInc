@@ -24,6 +24,7 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -44,6 +45,9 @@ public final class VortechsInc {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, ID);
+    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, ID);
+    public static final DeferredHolder<SoundEvent, SoundEvent> REVOLVER_FIRE_SOUND = SOUNDS.register("revolver_fire", () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(ID, "revolver_fire")));
+    public static final DeferredHolder<SoundEvent, SoundEvent> REVOLVER_RELOAD_SOUND = SOUNDS.register("revolver_reload", () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(ID, "revolver_reload")));
     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ID);
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ID);
     public static final DeferredHolder<RecipeType<?>, RecipeType<GrindingRecipe>> GRINDING_TYPE = RECIPE_TYPES.register("grinding", () -> new RecipeType<>() {});
@@ -62,6 +66,11 @@ public final class VortechsInc {
             () -> DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_TRANSFER_USED = COMPONENTS.register("cell_transfer_used",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.TRANSFER)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final java.util.function.Supplier<DataComponentType<Integer>> REVOLVER_ROUNDS = COMPONENTS.register("revolver_rounds",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 6)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DeferredItem<Item> RED_COPPER_CARTRIDGE = ITEMS.registerSimpleItem("red_copper_cartridge");
+    public static final DeferredItem<RedCopperRevolverItem> RED_COPPER_REVOLVER = ITEMS.register("red_copper_revolver", key ->
+            new RedCopperRevolverItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<PowerCellItem> POWER_CELL = ITEMS.register("red_copper_power_cell", key -> new PowerCellItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<DrillItem> DRILL = ITEMS.register("red_copper_drill", key -> new DrillItem(
@@ -77,6 +86,10 @@ public final class VortechsInc {
                             .passengerAttachments(WallClimberEntity.DECK_HEIGHT)
                             .updateInterval(1)
                             .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
+    public static final DeferredHolder<EntityType<?>, EntityType<RevolverProjectile>> REVOLVER_PROJECTILE = WORLD_ENTITIES.register("revolver_projectile", key ->
+            EntityType.Builder.<RevolverProjectile>of(RevolverProjectile::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(1)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, key)));
     public static final DeferredBlock<ChargingStationBlock> CHARGER = BLOCKS.register("red_copper_charging_station", () -> new ChargingStationBlock(
             BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "red_copper_charging_station")))
                     .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
@@ -187,7 +200,7 @@ public final class VortechsInc {
         COMPONENTS.register(bus);
         WORLD_ENTITIES.register(bus);
         bus.addListener(WallClimberControl::register);
-        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus);
+        BLOCKS.register(bus); ITEMS.register(bus); ENTITIES.register(bus); MENUS.register(bus); SOUNDS.register(bus); RECIPE_TYPES.register(bus); RECIPE_SERIALIZERS.register(bus);
         TABS.register("main", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.vortechsinc"))
                 .icon(() -> INGOT.toStack()).displayItems((params, out) -> {
                     out.accept(BLEND); out.accept(INGOT); out.accept(IRON_DUST); out.accept(GOLD_DUST); out.accept(COPPER_DUST); out.accept(RED_COPPER_DUST);
@@ -196,6 +209,7 @@ public final class VortechsInc {
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
                     out.accept(BATTERY_BANK_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
+                    out.accept(RED_COPPER_CARTRIDGE); out.accept(RED_COPPER_REVOLVER);
                     out.accept(WALL_CLIMBER);
                     out.accept(CRUCIBLE_FRAME_ITEM); out.accept(CRUCIBLE_CONTROLLER_ITEM); out.accept(BLUE_IRON_INGOT);
                 }).build());

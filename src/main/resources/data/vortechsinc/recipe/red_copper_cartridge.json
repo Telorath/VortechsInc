@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["NGN"],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "G": "minecraft:gunpowder"
+  },
+  "result": { "id": "vortechsinc:red_copper_cartridge", "count": 6 }
+}
