@@ -11,7 +11,7 @@ Prove that a creative brief can become a maintainable, playable tech mod. The pl
 - `ElectricFurnaceEntity` owns authoritative ticking, inventory, recipe lookup, energy, XP accounting, and NBT persistence. It uses vanilla `RecipeType.SMELTING`; no custom recipe type or packets are needed.
 - `ElectricFurnaceMenu` exposes two machine slots plus the player inventory and synchronizes progress, duration, energy, and status through vanilla container data. Multiple viewers share server inventory; each client receives its own menu updates.
 - Client screen registration and rendering live in the client package and load only on the client distribution.
-- Resource generation is an explicit Python tool. Generated resources are committed, so ordinary Java builds do not require Python.
+- Committed resources are the source for recipes, translations, and textures. The optional `tools/generate_models.py` tool owns the machining part item definitions and models, plus the Red Copper Cable models and blockstate. Those generated JSON files are committed so ordinary Java builds do not require Python.
 - GameTests and fixtures live outside the main source set and release JAR. Optional integration exercises unmodified third-party mods without linking against their APIs.
 
 ## Processing contract
@@ -62,7 +62,7 @@ Adds `red_copper_drill`, `red_copper_power_cell`, and `red_copper_charging_stati
 - `DrillMenu` binds to the exact opening inventory slot and stack identity, supports either hand, disallows moving the drill and hotbar swapping it, and invalidates on removal/replacement/death. Server cell operations write directly to the bound tool; the client holds an ordinary synchronized slot mirror. Closing never drops the installed cell.
 - `ChargingStationEntity` owns one hard-limited physical cell slot. Its stable receive-only FE port writes directly into the cell with a shared 200 FE/t budget; swapping cells does not reset it. No auxiliary FE or item buffer. Top/sides/unsided automation insert non-full cells, bottom extracts only full ones; UI may remove any charge. Simulations do not mutate inventory or FE. Removed ports reject transfers. Save inventory only; destruction drops the charged cell.
 - `ChargingStationBlock/Menu` follow existing orientation, pickaxe recovery, server ticking, screen validity, and shift-click conventions. `client.CellScreen` shares the one-cell screen layout between station and drill. Server menu data synchronizes charge/status; item components synchronize exact cell state.
-- `tools/generate_equipment_resources.py`, called by the existing generator, owns original pixel assets, translations, recipes/unlocks, station loot, and the extended mining tag. Committed generated assets keep builds independent of Python.
+- The equipment textures, translations, recipes and unlocks, station loot, and extended mining tag are maintained in `src/main/resources`.
 
 Acceptance: complete survival crafting, generator/cable charging, cell installation, mining, and depleted-cell exchange. Endpoint stacks must merge without losing charge; partial cells must remain singles. Automation must leave waiting cells outside the station. Dedicated GameTests cover conservation, menu locking, save roundtrips, rates, real mining, and hopper charging. Optional integration covers external FE sources/cables/storage and a real Mekanism Energy Cube item charger without compile-time Mekanism imports. Graphical and two-client checks are reported separately from automated evidence.
 

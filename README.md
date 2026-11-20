@@ -8,7 +8,9 @@ A Minecraft **26.3** tech mod built with **NeoForge 26.3.0.101**. Vortechs Inc a
 2. Copy `build/libs/vortechsinc-0.3.0.jar` into the instance's `mods` directory. Install it on both client and server for multiplayer.
 3. Craft a Fuel Generator and Red Copper Cable using the recipes below. External FE is also supported: the tested optional setup is [Mekanism](https://modrinth.com/mod/mekanism) and [Mekanism Generators](https://modrinth.com/mod/mekanism-generators), both **10.7.19.85**. Neither is a dependency of Vortechs Inc.
 
-Craft **one copper ingot + one redstone dust** shapelessly into **one Red Copper Blend**. Smelt it in a furnace (10 seconds) or blast furnace (5 seconds) to get one Red Copper Ingot and 0.1 XP. Surround a furnace with eight Red Copper Ingots in a crafting table to make an Electric Furnace.
+Craft **one raw copper + one redstone dust** shapelessly into **one Redstone Caked Raw Copper**. If you have Copper Dust, you can also craft **two Copper Dust + one redstone dust** shapelessly into **two Red Copper Blend**.
+
+Redstone Caked Raw Copper, Red Copper Blend, and Red Copper Dust each cook into **one Red Copper Ingot** and award 0.1 XP. Each takes 10 seconds in a furnace or 5 seconds in a blast furnace. Surround a furnace with eight Red Copper Ingots in a crafting table to make an Electric Furnace.
 
 Place the machine with its front facing you. Right-click to open it. Put a smeltable item in the left slot and take the result from the right slot. Shift-click transfers items. The energy bar shows stored FE on hover; the status line explains why processing is paused.
 
@@ -38,7 +40,7 @@ DRD
 P P
 ```
 
-Power it like the Electric Furnace, then put ores, raw iron/gold/copper, or Red Copper Blend/Ingots in its input. Vanilla iron, gold, and copper ores (including deepslate variants) and raw metals produce two matching dust; Red Copper materials produce Red Copper Dust. Grinding recipes take 100 ticks and 2,000 FE by default. Dusts are separate materials and do not replace vanilla ingots or the existing smelting progression.
+Power it like the Electric Furnace. Iron, gold, and copper ores (including deepslate variants) and their raw metals each produce two matching dust. One Red Copper Blend or one Red Copper Ingot produces one Red Copper Dust. Grinding recipes take 100 ticks and 2,000 FE by default.
 
 The Electric Furnace saves its inventory, FE, progress, and unclaimed recipe XP in the world. Taking output manually claims accumulated XP, including XP earned while hoppers removed previous results. Breaking the furnace releases its contents and pending XP. A pickaxe recovers the machine; stored FE and partial progress are lost on breaking. There are no upgrades or configurable sides in v0.2.
 
@@ -117,11 +119,11 @@ Tests use Minecraft's dedicated GameTest server. Development tests and their cus
 
 For a normal dedicated server, use `gradlew.bat runServer` after reviewing and accepting Minecraft's EULA yourself in the generated run directory. Use an authenticated launcher instance with the packaged mod for normal multiplayer play.
 
-Regenerate JSON resources and original 16×16 pixel textures with Python 3 and Pillow:
+Edit recipes, translations, and textures directly in `src/main/resources`. The optional Python 3 tool generates only the machining part item definitions and models, plus the Red Copper Cable models and multipart blockstate. It checks the committed JSON by default and prints any differences. Use `--output` to export the generated files for review.
 
 ```powershell
-python -m pip install -r tools\requirements.txt
-python tools\generate_resources.py
+python tools\generate_models.py
+python tools\generate_models.py --output build\generated-models
 ```
 
 See [design and architecture](docs/DESIGN.md) and [verification status](docs/VERIFICATION.md) for milestone acceptance and outstanding human checks.
