@@ -37,7 +37,19 @@ public final class ItemInputRule {
         return new ValidatedItemSlot(container, slot, x, y, this::accepts);
     }
 
+    public ValidatedItemSlot createSlot(Container container, int slot, int x, int y, int maxStackSize) {
+        return new ValidatedItemSlot(container, slot, x, y, this::accepts) {
+            @Override public int getMaxStackSize() { return maxStackSize; }
+        };
+    }
+
     public ValidatedItemSlot createSlot(Container container, int slot, int x, int y, Level level) {
         return new ValidatedItemSlot(container, slot, x, y, stack -> accepts(level, stack));
+    }
+
+    public ValidatedItemSlot createSlot(Container container, int slot, int x, int y, Level level, int maxStackSize) {
+        return new ValidatedItemSlot(container, slot, x, y, stack -> accepts(level, stack)) {
+            @Override public int getMaxStackSize() { return maxStackSize; }
+        };
     }
 }

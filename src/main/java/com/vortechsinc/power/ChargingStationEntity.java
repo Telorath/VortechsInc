@@ -25,7 +25,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public final class ChargingStationEntity extends BlockEntity implements MenuProvider {
-    public final ItemInputRule cellInput = new ItemInputRule(PowerCells::compatible);
+    public final ItemInputRule cellInput = PowerCells.CELL_INPUT_RULE;
     public final LegacyInventory items = new LegacyInventory(1,
             (slot, stack) -> cellInput.acceptsForStorage(stack, level), slot -> 1, this::setChanged);
     private CellEnergy cellEnergy;

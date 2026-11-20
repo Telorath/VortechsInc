@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import com.vortechsinc.transfer.ValidatedItemSlot;
+import com.vortechsinc.equipment.PowerCells;
 
 public final class ChargingStationMenu extends AbstractContainerMenu {
     public final ChargingStationEntity entity;
@@ -15,9 +15,7 @@ public final class ChargingStationMenu extends AbstractContainerMenu {
     }
     public ChargingStationMenu(int id, Inventory inv, ChargingStationEntity entity, ContainerData data) {
         super(VortechsInc.CHARGER_MENU.get(), id); this.entity = entity; this.data = data;
-        addSlot(new ValidatedItemSlot(entity.items, 0, 80, 30, entity.cellInput::accepts) {
-            @Override public int getMaxStackSize() { return entity.items.getSlotLimit(0); }
-        });
+        addSlot(PowerCells.CELL_INPUT_RULE.createSlot(entity.items, 0, 80, 30, entity.items.getSlotLimit(0)));
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
             addSlot(new Slot(inv, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, 8 + col * 18, 142));
@@ -32,7 +30,7 @@ public final class ChargingStationMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index < 1) { if (!moveItemStackTo(stack, 1, 37, true)) return ItemStack.EMPTY; }
-        else if (com.vortechsinc.equipment.PowerCells.compatible(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
+        else if (getSlot(0).mayPlace(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
         else if (index < 28) { if (!moveItemStackTo(stack, 28, 37, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(stack, 1, 28, false)) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();

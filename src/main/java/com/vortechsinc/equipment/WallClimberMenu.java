@@ -8,7 +8,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class WallClimberMenu extends AbstractContainerMenu {
     private final WallClimberEntity climber;
@@ -55,13 +54,13 @@ public final class WallClimberMenu extends AbstractContainerMenu {
             }
             @Override public ItemStack removeItemNoUpdate(int slot) { return removeItem(slot, 1); }
             @Override public void setItem(int slot, ItemStack stack) {
-                if (!stillValid(inventory.player) || !stack.isEmpty() && !PowerCells.compatible(stack)) return;
+                if (!stillValid(inventory.player) || !stack.isEmpty() && !PowerCells.CELL_INPUT_RULE.accepts(stack)) return;
                 saveCell(stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
                 super.setChanged();
             }
-            @Override public boolean canPlaceItem(int slot, ItemStack stack) { return PowerCells.compatible(stack); }
+            @Override public boolean canPlaceItem(int slot, ItemStack stack) { return PowerCells.CELL_INPUT_RULE.accepts(stack); }
         };
-        addSlot(new ValidatedItemSlot(cell, 0, 80, 30) { @Override public int getMaxStackSize() { return 1; } });
+        addSlot(PowerCells.CELL_INPUT_RULE.createSlot(cell, 0, 80, 30, 1));
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
             addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));
@@ -86,7 +85,7 @@ public final class WallClimberMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index == 0) { if (!moveItemStackTo(stack, 1, 37, true)) return ItemStack.EMPTY; }
-        else if (PowerCells.compatible(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
+        else if (PowerCells.CELL_INPUT_RULE.accepts(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
         else if (index < 28) { if (!moveItemStackTo(stack, 28, 37, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(stack, 1, 28, false)) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();

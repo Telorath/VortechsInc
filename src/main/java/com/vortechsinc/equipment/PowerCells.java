@@ -1,6 +1,7 @@
 package com.vortechsinc.equipment;
 
 import com.vortechsinc.VortechsInc;
+import com.vortechsinc.transfer.ItemInputRule;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -10,6 +11,7 @@ import java.util.List;
 /** Shared Red Copper tier contract. All charge mutation goes through this service. */
 public final class PowerCells {
     public static final int CAPACITY = 12_800, TRANSFER = 200, DRILL_COST = 25;
+    public static final ItemInputRule CELL_INPUT_RULE = new ItemInputRule(PowerCells::compatible);
     private PowerCells() {}
     public static boolean compatible(ItemStack cell) { return cell.is(VortechsInc.POWER_CELL.get()); }
     public static int charge(ItemStack cell) {
