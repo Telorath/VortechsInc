@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_red_copper": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "vortechsinc:red_copper_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_red_copper"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "vortechsinc:crucible_frame"
+    ]
+  }
+}

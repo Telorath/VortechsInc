@@ -6,6 +6,8 @@
     "vortechsinc:fuel_generator",
     "vortechsinc:red_copper_cable",
     "vortechsinc:red_copper_charging_station",
-    "vortechsinc:machining_table"
+    "vortechsinc:machining_table",
+    "vortechsinc:crucible_frame",
+    "vortechsinc:crucible_controller"
   ]
 }

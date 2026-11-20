@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#c:ingots/red_copper"
+    "#c:ingots/red_copper",
+    "#c:ingots/blue_iron"
   ]
 }

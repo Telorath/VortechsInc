@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "vortechsinc:block/crucible_controller"
+    }
+  }
+}

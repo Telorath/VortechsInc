@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BRB",
+    "BBB"
+  ],
+  "key": {
+    "B": "minecraft:brick",
+    "R": "#c:ingots/red_copper"
+  },
+  "result": {
+    "id": "vortechsinc:crucible_frame",
+    "count": 5
+  }
+}

@@ -37,6 +37,7 @@ public final class ClientEvents {
                 () -> menu.cell.getItem(0).isEmpty() ? 0 : 1,
                 "screen.vortechsinc.wall_climber."));
         event.register(VortechsInc.MACHINING_TABLE_MENU.get(), MachiningTableScreen::new);
+        event.register(VortechsInc.CRUCIBLE_MENU.get(), CrucibleScreen::new);
         event.register(VortechsInc.FURNACE_MENU.get(), ElectricFurnaceScreen::new);
         event.register(VortechsInc.GRINDER_MENU.get(), com.vortechsinc.client.GrinderScreen::new);
         event.register(VortechsInc.GENERATOR_MENU.get(), FuelGeneratorScreen::new);

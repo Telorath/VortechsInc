@@ -50,7 +50,7 @@ for facing,rotation in [('north',0),('east',90),('south',180),('west',270)]:
 write('assets/vortechsinc/blockstates/electric_furnace.json',{'variants':variants})
 write('assets/vortechsinc/models/item/electric_furnace.json',{'parent':'vortechsinc:block/electric_furnace'})
 write('data/c/tags/item/ingots/red_copper.json',{'replace':False,'values':['vortechsinc:red_copper_ingot']})
-write('data/c/tags/item/ingots.json',{'replace':False,'values':['#c:ingots/red_copper']})
+write('data/c/tags/item/ingots.json',{'replace':False,'values':['#c:ingots/red_copper','#c:ingots/blue_iron']})
 write('data/minecraft/tags/block/mineable/pickaxe.json',{'replace':False,'values':['vortechsinc:electric_furnace']})
 recipes={
  'red_copper_blend':{'type':'minecraft:crafting_shapeless','category':'misc','ingredients':['minecraft:copper_ingot','minecraft:redstone'],'result':{'id':'vortechsinc:red_copper_blend','count':1}},
@@ -118,10 +118,12 @@ def generate_grinder_resources():
   criterion_item={'minecraft:iron_ores':'minecraft:iron_ore','minecraft:gold_ores':'minecraft:gold_ore','minecraft:copper_ores':'minecraft:copper_ore'}.get(value,value)
   write(f'data/vortechsinc/advancement/recipes/grinding/{name}.json',{'parent':'minecraft:recipes/root','criteria':{'has_ingredient':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':[criterion_item]}]}}},'requirements':[['has_ingredient']],'rewards':{'recipes':[f'vortechsinc:grinding/{name}']}})
  write('data/minecraft/tags/block/mineable/pickaxe.json',{'replace':False,'values':['vortechsinc:electric_furnace','vortechsinc:grinder','vortechsinc:fuel_generator','vortechsinc:red_copper_cable',
-  'vortechsinc:red_copper_charging_station','vortechsinc:machining_table']})
+  'vortechsinc:red_copper_charging_station','vortechsinc:machining_table','vortechsinc:crucible_frame','vortechsinc:crucible_controller']})
 
 generate_grinder_resources()
 
 from generate_machining_resources import generate as generate_machining
 generate_machining(write, texture, lang)
+from generate_crucible_resources import generate as generate_crucible
+generate_crucible(write, texture, lang)
 write('assets/vortechsinc/lang/en_us.json', lang)

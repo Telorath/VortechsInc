@@ -17,6 +17,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -48,6 +49,10 @@ public final class VortechsInc {
             RECIPE_TYPES.register("machining", () -> new RecipeType<>() {});
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MachiningRecipe>> MACHINING_SERIALIZER =
             RECIPE_SERIALIZERS.register("machining", () -> MachiningRecipe.SERIALIZER);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<CrucibleRecipe>> CRUCIBLE_TYPE =
+            RECIPE_TYPES.register("crucible", () -> new RecipeType<>() {});
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CrucibleRecipe>> CRUCIBLE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("crucible", () -> CrucibleRecipe.SERIALIZER);
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_CHARGE = COMPONENTS.register("cell_charge",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final java.util.function.Supplier<DataComponentType<Long>> CELL_TRANSFER_TICK = COMPONENTS.register("cell_transfer_tick",
@@ -88,6 +93,7 @@ public final class VortechsInc {
     public static final DeferredItem<Item> BLEND = ITEMS.registerSimpleItem("red_copper_blend");
     public static final DeferredItem<Item> REDSTONE_CAKED_RAW_COPPER = ITEMS.registerSimpleItem("redstone_caked_raw_copper");
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("red_copper_ingot");
+    public static final DeferredItem<Item> BLUE_IRON_INGOT = ITEMS.registerSimpleItem("blue_iron_ingot");
     public static final DeferredItem<Item> IRON_DUST = ITEMS.registerSimpleItem("iron_dust");
     public static final DeferredItem<Item> GOLD_DUST = ITEMS.registerSimpleItem("gold_dust");
     public static final DeferredItem<Item> COPPER_DUST = ITEMS.registerSimpleItem("copper_dust");
@@ -103,6 +109,20 @@ public final class VortechsInc {
     public static final DeferredHolder<MenuType<?>, MenuType<MachiningTableMenu>> MACHINING_TABLE_MENU =
             MENUS.register("machining_table", () -> IMenuTypeExtension.create(
                     (id, inv, data) -> new MachiningTableMenu(id, inv, data.readBlockPos())));
+    public static final DeferredBlock<CrucibleFrameBlock> CRUCIBLE_FRAME = BLOCKS.register("crucible_frame", id ->
+            new CrucibleFrameBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.TERRACOTTA_BROWN).strength(3.5F).requiresCorrectToolForDrops()));
+    public static final DeferredItem<BlockItem> CRUCIBLE_FRAME_ITEM = ITEMS.registerSimpleBlockItem(CRUCIBLE_FRAME);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrucibleFrameEntity>> CRUCIBLE_FRAME_ENTITY =
+            ENTITIES.register("crucible_frame", () -> new BlockEntityType<>(CrucibleFrameEntity::new, CRUCIBLE_FRAME.get()));
+    public static final DeferredBlock<CrucibleControllerBlock> CRUCIBLE_CONTROLLER = BLOCKS.register("crucible_controller", id ->
+            new CrucibleControllerBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()));
+    public static final DeferredItem<BlockItem> CRUCIBLE_CONTROLLER_ITEM = ITEMS.registerSimpleBlockItem(CRUCIBLE_CONTROLLER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrucibleControllerEntity>> CRUCIBLE_CONTROLLER_ENTITY =
+            ENTITIES.register("crucible_controller", () -> new BlockEntityType<>(CrucibleControllerEntity::new, CRUCIBLE_CONTROLLER.get()));
+    public static final DeferredHolder<MenuType<?>, MenuType<CrucibleMenu>> CRUCIBLE_MENU =
+            MENUS.register("crucible_controller", () -> new MenuType<>(CrucibleMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredBlock<ElectricFurnaceBlock> FURNACE = BLOCKS.register("electric_furnace", () -> new ElectricFurnaceBlock(
             BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "electric_furnace")))
                     .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
@@ -161,6 +181,7 @@ public final class VortechsInc {
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
                     out.accept(WALL_CLIMBER);
+                    out.accept(CRUCIBLE_FRAME_ITEM); out.accept(CRUCIBLE_CONTROLLER_ITEM); out.accept(BLUE_IRON_INGOT);
                 }).build());
         TABS.register(bus);
         bus.addListener(this::capabilities);
@@ -169,6 +190,8 @@ public final class VortechsInc {
     private void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, MACHINING_TABLE_ENTITY.get(),
                 (entity, side) -> entity.isRemoved() ? null : entity.energy);
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, CRUCIBLE_FRAME_ENTITY.get(),
+                (entity, side) -> entity.isRemoved() ? null : entity.energy());
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new CellEnergy(access), POWER_CELL);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.energy());
         event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.automation(side));

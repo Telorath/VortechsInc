@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "ICI",
+    "PRP"
+  ],
+  "key": {
+    "P": "vortechsinc:iron_plate",
+    "R": "#c:ingots/red_copper",
+    "I": "vortechsinc:iron_rod",
+    "C": "vortechsinc:copper_coil"
+  },
+  "result": {
+    "id": "vortechsinc:crucible_controller",
+    "count": 1
+  }
+}

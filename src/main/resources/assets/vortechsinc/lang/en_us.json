@@ -90,5 +90,17 @@
   "climber.vortechsinc.low_power": "Brake engaged. Swap in a charged Red Copper cell.",
   "climber.vortechsinc.hold_cell": "Hold a Red Copper power cell to swap it directly",
   "climber.vortechsinc.cell_installed": "Cell installed (%s FE)",
-  "climber.vortechsinc.ride_hint": "Forward / back to drive. Sneak to exit at a landing. %s FE remaining."
+  "climber.vortechsinc.ride_hint": "Forward / back to drive. Sneak to exit at a landing. %s FE remaining.",
+  "block.vortechsinc.crucible_frame": "Crucible Frame",
+  "block.vortechsinc.crucible_controller": "Crucible Controller",
+  "item.vortechsinc.blue_iron_ingot": "Blue Iron Ingot",
+  "screen.vortechsinc.crucible.inputs": "Inputs",
+  "screen.vortechsinc.crucible.output": "Output",
+  "screen.vortechsinc.crucible.energy": "%s / %s FE",
+  "screen.vortechsinc.crucible.status.0": "Incomplete structure",
+  "screen.vortechsinc.crucible.status.1": "Multiple possible chambers",
+  "screen.vortechsinc.crucible.status.2": "Assembled - waiting for recipe",
+  "screen.vortechsinc.crucible.status.3": "Processing - 40 FE/t",
+  "screen.vortechsinc.crucible.status.4": "Output blocked",
+  "screen.vortechsinc.crucible.status.5": "Insufficient power"
 }

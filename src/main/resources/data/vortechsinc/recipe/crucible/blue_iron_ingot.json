@@ -1,0 +1,10 @@
+{
+  "type": "vortechsinc:crucible",
+  "first": "minecraft:iron_ingot",
+  "second": "minecraft:lapis_lazuli",
+  "result": {
+    "id": "vortechsinc:blue_iron_ingot",
+    "count": 1
+  },
+  "processing_time": 200
+}
