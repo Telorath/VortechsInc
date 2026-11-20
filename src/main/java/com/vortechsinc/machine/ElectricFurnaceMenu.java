@@ -17,7 +17,7 @@ public final class ElectricFurnaceMenu extends AbstractContainerMenu {
     public ElectricFurnaceMenu(int id, Inventory inventory, ElectricFurnaceEntity entity, ContainerData data) {
         super(VortechsInc.FURNACE_MENU.get(), id);
         this.entity = entity; this.data = data;
-        addSlot(new ValidatedItemSlot(entity.items, 0, 52, 35));
+        addSlot(entity.smeltInput.createSlot(entity.items, 0, 52, 35, inventory.player.level()));
         addSlot(new ValidatedItemSlot(entity.items, 1, 112, 35, stack -> false) {
             @Override public void onTake(Player player, ItemStack stack) {
                 if (player instanceof ServerPlayer serverPlayer) entity.awardExperience(serverPlayer);
@@ -39,7 +39,7 @@ public final class ElectricFurnaceMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index < 2) {
             if (!moveItemStackTo(stack, 2, 38, true)) return ItemStack.EMPTY;
-        } else if (entity.canSmelt(stack)) {
+        } else if (getSlot(0).mayPlace(stack)) {
             if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
         } else if (index < 29) {
             if (!moveItemStackTo(stack, 29, 38, false)) return ItemStack.EMPTY;

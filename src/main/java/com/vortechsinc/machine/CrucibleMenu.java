@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ItemInputRule;
 import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class CrucibleMenu extends AbstractContainerMenu {
@@ -29,10 +30,11 @@ public final class CrucibleMenu extends AbstractContainerMenu {
         this.controller = controller;
         this.data = data;
         Container items = controller == null ? new SimpleContainer(CrucibleControllerEntity.SLOT_COUNT) : controller.items;
-        addSlot(new ValidatedItemSlot(items, CrucibleControllerEntity.FIRST_INPUT, 32, 38,
-                stack -> controller != null && controller.items.canPlaceItem(CrucibleControllerEntity.FIRST_INPUT, stack)));
-        addSlot(new ValidatedItemSlot(items, CrucibleControllerEntity.SECOND_INPUT, 54, 38,
-                stack -> controller != null && controller.items.canPlaceItem(CrucibleControllerEntity.SECOND_INPUT, stack)));
+        ItemInputRule inputRule = controller == null
+                ? new ItemInputRule((world, stack) -> CrucibleControllerEntity.acceptsInput(world, stack))
+                : controller.inputRule;
+        addSlot(inputRule.createSlot(items, CrucibleControllerEntity.FIRST_INPUT, 32, 38, inventory.player.level()));
+        addSlot(inputRule.createSlot(items, CrucibleControllerEntity.SECOND_INPUT, 54, 38, inventory.player.level()));
         addSlot(ValidatedItemSlot.output(items, CrucibleControllerEntity.OUTPUT, 113, 38));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {

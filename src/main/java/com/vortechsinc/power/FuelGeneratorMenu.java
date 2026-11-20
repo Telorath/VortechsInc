@@ -15,7 +15,7 @@ public final class FuelGeneratorMenu extends AbstractContainerMenu {
     }
     public FuelGeneratorMenu(int id, Inventory inv, FuelGeneratorEntity entity, ContainerData data) {
         super(VortechsInc.GENERATOR_MENU.get(), id); this.entity = entity; this.data = data;
-        addSlot(new ValidatedItemSlot(entity.items, 0, 52, 35));
+        addSlot(entity.fuelInput.createSlot(entity.items, 0, 52, 35));
         addSlot(ValidatedItemSlot.output(entity.items, 1, 112, 35));
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
             addSlot(new Slot(inv, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));

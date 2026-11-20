@@ -1,6 +1,7 @@
 package com.vortechsinc.machine;
 
 import com.vortechsinc.VortechsInc;
+import com.vortechsinc.transfer.ItemInputRule;
 import com.vortechsinc.transfer.LegacyInventory;
 import com.vortechsinc.transfer.TrackedEnergyHandler;
 import net.minecraft.core.BlockPos;
@@ -35,8 +36,9 @@ public final class CrucibleControllerEntity extends BlockEntity implements MenuP
 
     private enum Status { INCOMPLETE, AMBIGUOUS, IDLE, PROCESSING, OUTPUT_BLOCKED, NEEDS_POWER }
 
+    final ItemInputRule inputRule = new ItemInputRule((world, stack) -> acceptsInput(world, stack));
     public final LegacyInventory items = new LegacyInventory(SLOT_COUNT,
-            (slot, stack) -> slot == OUTPUT || slot < OUTPUT && acceptsInput(stack),
+            (slot, stack) -> slot == OUTPUT || slot < OUTPUT && inputRule.acceptsForStorage(stack, level),
             slot -> 64, this::setChanged);
     private final TrackedEnergyHandler energy = new TrackedEnergyHandler(CAPACITY, RECEIVE_PER_TICK, 0,
             RECEIVE_PER_TICK, 0, () -> level == null ? 0 : level.getGameTime(), this::setChanged);
@@ -64,11 +66,13 @@ public final class CrucibleControllerEntity extends BlockEntity implements MenuP
         super(VortechsInc.CRUCIBLE_CONTROLLER_ENTITY.get(), pos, state);
     }
 
-    private boolean acceptsInput(ItemStack stack) {
-        return level instanceof ServerLevel server && !stack.isEmpty()
-                && server.recipeAccess().recipeMap().byType(VortechsInc.CRUCIBLE_TYPE.get()).stream()
+    static boolean acceptsInput(Level level, ItemStack stack) {
+        return level != null && !stack.isEmpty() && level.recipeAccess() instanceof net.minecraft.world.item.crafting.RecipeManager recipes
+                && recipes.recipeMap().byType(VortechsInc.CRUCIBLE_TYPE.get()).stream()
                 .anyMatch(holder -> holder.value().first().test(stack) || holder.value().second().test(stack));
     }
+
+    private boolean acceptsInput(ItemStack stack) { return inputRule.accepts(level, stack); }
 
     int receiveEnergy(int amount, TransactionContext transaction) {
         return energy.insert(amount, transaction);

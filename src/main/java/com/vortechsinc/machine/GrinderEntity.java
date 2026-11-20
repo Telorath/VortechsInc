@@ -3,6 +3,7 @@ package com.vortechsinc.machine;
 import com.mojang.serialization.Codec;
 import com.vortechsinc.VortechsInc;
 import com.vortechsinc.transfer.LegacyInventory;
+import com.vortechsinc.transfer.ItemInputRule;
 import com.vortechsinc.transfer.SidedInventoryHandler;
 import com.vortechsinc.transfer.TrackedEnergyHandler;
 import net.minecraft.core.*;
@@ -31,8 +32,9 @@ public final class GrinderEntity extends BlockEntity implements MenuProvider {
     private int progress, duration;
     private ResourceKey<Recipe<?>> activeRecipe;
     private final Map<Identifier, Integer> recipesUsed = new HashMap<>();
+    public final ItemInputRule grindInput = new ItemInputRule((world, stack) -> canGrind(world, stack));
     public final LegacyInventory items = new LegacyInventory(2,
-            (slot, stack) -> slot == 1 || slot == 0 && canGrind(stack),
+            (slot, stack) -> slot == 1 || slot == 0 && grindInput.acceptsForStorage(stack, level),
             slot -> 64, this::setChanged);
     public final TrackedEnergyHandler energy = new TrackedEnergyHandler(CAPACITY, 200, 0, 200, 0,
             () -> level == null ? 0 : level.getGameTime(), this::setChanged);
@@ -45,8 +47,10 @@ public final class GrinderEntity extends BlockEntity implements MenuProvider {
     };
     public GrinderEntity(BlockPos pos, BlockState state) { super(VortechsInc.GRINDER_ENTITY.get(), pos, state); }
     public ResourceHandler<ItemResource> automation(Direction side) { return side == Direction.DOWN ? output : input; }
-    public boolean canGrind(ItemStack stack) { return level instanceof ServerLevel server && !stack.isEmpty()
-            && server.recipeAccess().getRecipeFor(VortechsInc.GRINDING_TYPE.get(), new SingleRecipeInput(stack), server).isPresent(); }
+    public boolean canGrind(ItemStack stack) { return canGrind(level, stack); }
+    static boolean canGrind(Level level, ItemStack stack) { return level != null && !stack.isEmpty()
+            && level.recipeAccess() instanceof RecipeManager recipes
+            && recipes.getRecipeFor(VortechsInc.GRINDING_TYPE.get(), new SingleRecipeInput(stack), level).isPresent(); }
     private Optional<RecipeHolder<GrindingRecipe>> recipe() {
         if (!(level instanceof ServerLevel server)) return Optional.empty();
         return server.recipeAccess().getRecipeFor(VortechsInc.GRINDING_TYPE.get(), new SingleRecipeInput(items.getStackInSlot(0)), server);

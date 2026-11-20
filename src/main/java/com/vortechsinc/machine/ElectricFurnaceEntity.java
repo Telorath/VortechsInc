@@ -23,6 +23,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import com.vortechsinc.transfer.LegacyInventory;
+import com.vortechsinc.transfer.ItemInputRule;
 import com.vortechsinc.transfer.SidedInventoryHandler;
 import com.vortechsinc.transfer.TrackedEnergyHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -34,8 +35,9 @@ public final class ElectricFurnaceEntity extends BlockEntity implements MenuProv
     private int progress, duration;
     private ResourceKey<Recipe<?>> activeRecipe;
     private final Map<Identifier, Integer> recipesUsed = new HashMap<>();
+    public final ItemInputRule smeltInput = new ItemInputRule((world, stack) -> canSmelt(world, stack));
     public final LegacyInventory items = new LegacyInventory(2,
-            (slot, stack) -> slot == 0 ? canSmelt(stack) : slot == 1,
+            (slot, stack) -> slot == 0 ? smeltInput.acceptsForStorage(stack, level) : slot == 1,
             slot -> 64, this::setChanged);
     public final TrackedEnergyHandler energy = new TrackedEnergyHandler(CAPACITY, 200, 0, 200, 0,
             () -> level == null ? 0 : level.getGameTime(), this::setChanged);
@@ -50,9 +52,10 @@ public final class ElectricFurnaceEntity extends BlockEntity implements MenuProv
     };
     public ElectricFurnaceEntity(BlockPos pos, BlockState state) { super(VortechsInc.FURNACE_ENTITY.get(), pos, state); }
     public ResourceHandler<ItemResource> automation(Direction side) { return side == Direction.DOWN ? output : input; }
-    public boolean canSmelt(ItemStack stack) {
-        return level instanceof ServerLevel server && !stack.isEmpty()
-                && server.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), server).isPresent();
+    public boolean canSmelt(ItemStack stack) { return canSmelt(level, stack); }
+    static boolean canSmelt(Level level, ItemStack stack) {
+        return level != null && !stack.isEmpty() && level.recipeAccess() instanceof RecipeManager recipes
+                && recipes.getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level).isPresent();
     }
     private Optional<RecipeHolder<SmeltingRecipe>> recipe() {
         if (!(level instanceof ServerLevel server)) return Optional.empty();

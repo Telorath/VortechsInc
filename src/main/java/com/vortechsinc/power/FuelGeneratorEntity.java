@@ -19,6 +19,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.block.state.BlockState;
 import com.vortechsinc.transfer.LegacyInventory;
+import com.vortechsinc.transfer.ItemInputRule;
 import com.vortechsinc.transfer.SidedInventoryHandler;
 import com.vortechsinc.transfer.TrackedEnergyHandler;
 import com.vortechsinc.transfer.EnergyTransfers;
@@ -30,8 +31,10 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 public final class FuelGeneratorEntity extends BlockEntity implements MenuProvider {
     public static final int CAPACITY = 20_000, GENERATION = 40, OUTPUT = 200;
     private int burnRemaining, burnTotal;
+    public final ItemInputRule fuelInput = new ItemInputRule(stack -> fuelTime(stack) > 0);
     public final LegacyInventory items = new LegacyInventory(2,
-            (slot, stack) -> slot == 0 ? fuelTime(stack) > 0 : slot == 1, slot -> slot == 1 ? 1 : 64, this::setChanged);
+            (slot, stack) -> slot == 0 ? fuelInput.acceptsForStorage(stack, level) : slot == 1,
+            slot -> slot == 1 ? 1 : 64, this::setChanged);
     public final TrackedEnergyHandler energy = new TrackedEnergyHandler(CAPACITY, 0, OUTPUT, 0, OUTPUT,
             () -> level == null ? 0 : level.getGameTime(), this::setChanged);
     private final ResourceHandler<ItemResource> input = new SidedInventoryHandler<>(items, 0, 1, true, false);

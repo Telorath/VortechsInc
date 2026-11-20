@@ -3,6 +3,7 @@ package com.vortechsinc.power;
 import com.vortechsinc.VortechsInc;
 import com.vortechsinc.equipment.PowerCells;
 import com.vortechsinc.transfer.LegacyInventory;
+import com.vortechsinc.transfer.ItemInputRule;
 import com.vortechsinc.transfer.SidedInventoryHandler;
 import com.vortechsinc.equipment.CellEnergy;
 import net.minecraft.core.*;
@@ -24,7 +25,9 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 public final class ChargingStationEntity extends BlockEntity implements MenuProvider {
-    public final LegacyInventory items = new LegacyInventory(1, (slot, stack) -> PowerCells.compatible(stack), slot -> 1, this::setChanged);
+    public final ItemInputRule cellInput = new ItemInputRule(PowerCells::compatible);
+    public final LegacyInventory items = new LegacyInventory(1,
+            (slot, stack) -> cellInput.acceptsForStorage(stack, level), slot -> 1, this::setChanged);
     private CellEnergy cellEnergy;
     private final EnergyHandler energyPort = new EnergyHandler() {
         private CellEnergy delegate() { return cellEnergyForInsertedCell(); }

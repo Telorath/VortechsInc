@@ -15,7 +15,7 @@ public final class ChargingStationMenu extends AbstractContainerMenu {
     }
     public ChargingStationMenu(int id, Inventory inv, ChargingStationEntity entity, ContainerData data) {
         super(VortechsInc.CHARGER_MENU.get(), id); this.entity = entity; this.data = data;
-        addSlot(new ValidatedItemSlot(entity.items, 0, 80, 30) {
+        addSlot(new ValidatedItemSlot(entity.items, 0, 80, 30, entity.cellInput::accepts) {
             @Override public int getMaxStackSize() { return entity.items.getSlotLimit(0); }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
