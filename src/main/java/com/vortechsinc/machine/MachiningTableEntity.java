@@ -56,11 +56,13 @@ public final class MachiningTableEntity extends BlockEntity implements MenuProvi
         super(VortechsInc.MACHINING_TABLE_ENTITY.get(), pos, state);
     }
 
-    boolean acceptsInput(ItemStack stack) {
+    static boolean acceptsInput(Level level, ItemStack stack) {
         return level instanceof ServerLevel server && !stack.isEmpty()
                 && server.recipeAccess().recipeMap().byType(VortechsInc.MACHINING_TYPE.get()).stream()
                         .anyMatch(holder -> holder.value().input().test(stack));
     }
+
+    boolean acceptsInput(ItemStack stack) { return acceptsInput(level, stack); }
 
     List<RecipeHolder<MachiningRecipe>> choices() {
         if (!(level instanceof ServerLevel server)) return List.of();

@@ -5,6 +5,7 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class DrillMenu extends AbstractContainerMenu {
     private final Inventory inventory;
@@ -33,7 +34,7 @@ public final class DrillMenu extends AbstractContainerMenu {
                 return result;
             }
         };
-        addSlot(new Slot(cell, 0, 80, 30) { @Override public int getMaxStackSize() { return 1; } });
+        addSlot(new ValidatedItemSlot(cell, 0, 80, 30) { @Override public int getMaxStackSize() { return 1; } });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addPlayerSlot(inv, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18);
         for (int col = 0; col < 9; col++) addPlayerSlot(inv, col, 8 + col * 18, 142);
     }

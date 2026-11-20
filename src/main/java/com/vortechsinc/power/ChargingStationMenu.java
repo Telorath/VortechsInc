@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class ChargingStationMenu extends AbstractContainerMenu {
     public final ChargingStationEntity entity;
@@ -14,9 +15,8 @@ public final class ChargingStationMenu extends AbstractContainerMenu {
     }
     public ChargingStationMenu(int id, Inventory inv, ChargingStationEntity entity, ContainerData data) {
         super(VortechsInc.CHARGER_MENU.get(), id); this.entity = entity; this.data = data;
-        addSlot(new Slot(entity.items, 0, 80, 30) {
+        addSlot(new ValidatedItemSlot(entity.items, 0, 80, 30) {
             @Override public int getMaxStackSize() { return entity.items.getSlotLimit(0); }
-            @Override public boolean mayPlace(ItemStack stack) { return entity.items.canPlaceItem(0, stack); }
         });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
             addSlot(new Slot(inv, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));

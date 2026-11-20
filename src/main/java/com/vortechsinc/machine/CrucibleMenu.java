@@ -10,6 +10,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class CrucibleMenu extends AbstractContainerMenu {
     private static final int FIRST_PLAYER_SLOT = CrucibleControllerEntity.SLOT_COUNT;
@@ -28,11 +29,11 @@ public final class CrucibleMenu extends AbstractContainerMenu {
         this.controller = controller;
         this.data = data;
         Container items = controller == null ? new SimpleContainer(CrucibleControllerEntity.SLOT_COUNT) : controller.items;
-        addSlot(new Slot(items, CrucibleControllerEntity.FIRST_INPUT, 32, 38));
-        addSlot(new Slot(items, CrucibleControllerEntity.SECOND_INPUT, 54, 38));
-        addSlot(new Slot(items, CrucibleControllerEntity.OUTPUT, 113, 38) {
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
-        });
+        addSlot(new ValidatedItemSlot(items, CrucibleControllerEntity.FIRST_INPUT, 32, 38,
+                stack -> controller != null && controller.items.canPlaceItem(CrucibleControllerEntity.FIRST_INPUT, stack)));
+        addSlot(new ValidatedItemSlot(items, CrucibleControllerEntity.SECOND_INPUT, 54, 38,
+                stack -> controller != null && controller.items.canPlaceItem(CrucibleControllerEntity.SECOND_INPUT, stack)));
+        addSlot(ValidatedItemSlot.output(items, CrucibleControllerEntity.OUTPUT, 113, 38));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(inventory, 9 + row * 9 + column, 8 + column * 18, 94 + row * 18));

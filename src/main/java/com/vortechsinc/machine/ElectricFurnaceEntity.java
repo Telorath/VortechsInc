@@ -35,7 +35,7 @@ public final class ElectricFurnaceEntity extends BlockEntity implements MenuProv
     private ResourceKey<Recipe<?>> activeRecipe;
     private final Map<Identifier, Integer> recipesUsed = new HashMap<>();
     public final LegacyInventory items = new LegacyInventory(2,
-            (slot, stack) -> slot == 0 ? level != null && level.isClientSide() || canSmelt(stack) : slot == 1,
+            (slot, stack) -> slot == 0 ? canSmelt(stack) : slot == 1,
             slot -> 64, this::setChanged);
     public final TrackedEnergyHandler energy = new TrackedEnergyHandler(CAPACITY, 200, 0, 200, 0,
             () -> level == null ? 0 : level.getGameTime(), this::setChanged);

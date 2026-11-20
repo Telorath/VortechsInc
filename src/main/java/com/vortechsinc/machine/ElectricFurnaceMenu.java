@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class ElectricFurnaceMenu extends AbstractContainerMenu {
     public final ElectricFurnaceEntity entity;
@@ -16,9 +17,8 @@ public final class ElectricFurnaceMenu extends AbstractContainerMenu {
     public ElectricFurnaceMenu(int id, Inventory inventory, ElectricFurnaceEntity entity, ContainerData data) {
         super(VortechsInc.FURNACE_MENU.get(), id);
         this.entity = entity; this.data = data;
-        addSlot(new Slot(entity.items, 0, 52, 35));
-        addSlot(new Slot(entity.items, 1, 112, 35) {
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
+        addSlot(new ValidatedItemSlot(entity.items, 0, 52, 35));
+        addSlot(new ValidatedItemSlot(entity.items, 1, 112, 35, stack -> false) {
             @Override public void onTake(Player player, ItemStack stack) {
                 if (player instanceof ServerPlayer serverPlayer) entity.awardExperience(serverPlayer);
                 super.onTake(player, stack);

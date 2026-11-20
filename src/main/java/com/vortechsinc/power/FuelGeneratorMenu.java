@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class FuelGeneratorMenu extends AbstractContainerMenu {
     public final FuelGeneratorEntity entity;
@@ -14,10 +15,8 @@ public final class FuelGeneratorMenu extends AbstractContainerMenu {
     }
     public FuelGeneratorMenu(int id, Inventory inv, FuelGeneratorEntity entity, ContainerData data) {
         super(VortechsInc.GENERATOR_MENU.get(), id); this.entity = entity; this.data = data;
-        addSlot(new Slot(entity.items, 0, 52, 35));
-        addSlot(new Slot(entity.items, 1, 112, 35) {
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
-        });
+        addSlot(new ValidatedItemSlot(entity.items, 0, 52, 35));
+        addSlot(ValidatedItemSlot.output(entity.items, 1, 112, 35));
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
             addSlot(new Slot(inv, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inv, col, 8 + col * 18, 142));

@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class WallClimberMenu extends AbstractContainerMenu {
     private final WallClimberEntity climber;
@@ -60,7 +61,7 @@ public final class WallClimberMenu extends AbstractContainerMenu {
             }
             @Override public boolean canPlaceItem(int slot, ItemStack stack) { return PowerCells.compatible(stack); }
         };
-        addSlot(new Slot(cell, 0, 80, 30) { @Override public int getMaxStackSize() { return 1; } });
+        addSlot(new ValidatedItemSlot(cell, 0, 80, 30) { @Override public int getMaxStackSize() { return 1; } });
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
             addSlot(new Slot(inventory, 9 + row * 9 + col, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));

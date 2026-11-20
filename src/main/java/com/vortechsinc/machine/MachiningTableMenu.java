@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,14 +50,9 @@ public final class MachiningTableMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.table = table;
         var items = table == null ? new SimpleContainer(2) : table.items;
-        addSlot(new Slot(items, MachiningTableEntity.INPUT, 22, 34) {
-            @Override public boolean mayPlace(ItemStack stack) {
-                return table == null || table.acceptsInput(stack);
-            }
-        });
-        addSlot(new Slot(items, MachiningTableEntity.OUTPUT, 138, 34) {
-            @Override public boolean mayPlace(ItemStack stack) { return false; }
-        });
+        addSlot(new ValidatedItemSlot(items, MachiningTableEntity.INPUT, 22, 34,
+                stack -> MachiningTableEntity.acceptsInput(inventory.player.level(), stack)));
+        addSlot(ValidatedItemSlot.output(items, MachiningTableEntity.OUTPUT, 138, 34));
         for (int i = 0; i < CHOICES_PER_PAGE; i++) {
             addSlot(new Slot(previews, i, 53 + i * 18, 34) {
                 @Override public boolean mayPlace(ItemStack stack) { return false; }

@@ -37,8 +37,9 @@ public class LegacyInventory extends ItemStacksResourceHandler implements Contai
 
     public void setStackInSlot(int slot, ItemStack stack) {
         ItemStack copy = stack.copy();
-        if (copy.getCount() > getSlotLimit(slot)) copy.setCount(getSlotLimit(slot));
-        // UI clicks and automation can still attempt a rejected stack; refuse it without crashing the game.
+        // Never silently truncate an offered stack: callers must retain or return the remainder.
+        if (copy.getCount() > getCapacity(slot, ItemResource.of(copy))) return;
+        // Menu slots and automation share this acceptance rule; rejected assignments do not mutate storage.
         if (!copy.isEmpty() && !validator.test(slot, copy)) return;
         set(slot, ItemResource.of(copy), copy.getCount());
     }
@@ -48,7 +49,8 @@ public class LegacyInventory extends ItemStacksResourceHandler implements Contai
         if (simulate) {
             var current = getResource(slot);
             if (!current.isEmpty() && !current.matches(stack)) return stack;
-            inserted = Math.min(stack.getCount(), Math.max(0, getSlotLimit(slot) - getAmountAsInt(slot)));
+            inserted = Math.min(stack.getCount(), Math.max(0,
+                    Math.min(getSlotLimit(slot), stack.getMaxStackSize()) - getAmountAsInt(slot)));
         } else {
             try (var tx = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
                 inserted = insert(slot, ItemResource.of(stack), stack.getCount(), tx);
@@ -92,7 +94,12 @@ public class LegacyInventory extends ItemStacksResourceHandler implements Contai
             clearContent();
             for (int slot = 0; slot < Math.min(size(), stacks.size()); slot++) {
                 ItemStack stack = stacks.get(slot);
-                if (stack.isEmpty() || validator.test(slot, stack)) setStackInSlot(slot, stack);
+                if (stack.isEmpty()) setStackInSlot(slot, stack);
+                else {
+                    // Preserve items saved by older versions even if a newer recipe set no longer accepts them.
+                    int count = Math.min(stack.getCount(), getCapacity(slot, ItemResource.of(stack)));
+                    set(slot, ItemResource.of(stack), count);
+                }
             }
         });
     }

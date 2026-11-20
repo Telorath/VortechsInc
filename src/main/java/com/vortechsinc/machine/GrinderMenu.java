@@ -5,14 +5,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
+import com.vortechsinc.transfer.ValidatedItemSlot;
 
 public final class GrinderMenu extends AbstractContainerMenu {
     public final GrinderEntity entity; public final ContainerData data;
     public GrinderMenu(int id, Inventory inventory, BlockPos pos) { this(id, inventory, (GrinderEntity) inventory.player.level().getBlockEntity(pos), new SimpleContainerData(4)); }
     public GrinderMenu(int id, Inventory inventory, GrinderEntity entity, ContainerData data) {
         super(VortechsInc.GRINDER_MENU.get(), id); this.entity = entity; this.data = data;
-        addSlot(new Slot(entity.items, 0, 52, 35));
-        addSlot(new Slot(entity.items, 1, 112, 35) { @Override public boolean mayPlace(ItemStack stack) { return false; } });
+        addSlot(new ValidatedItemSlot(entity.items, 0, 52, 35));
+        addSlot(ValidatedItemSlot.output(entity.items, 1, 112, 35));
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142)); addDataSlots(data);
     }

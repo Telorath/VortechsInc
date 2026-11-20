@@ -35,7 +35,8 @@ public final class CrucibleControllerEntity extends BlockEntity implements MenuP
 
     private enum Status { INCOMPLETE, AMBIGUOUS, IDLE, PROCESSING, OUTPUT_BLOCKED, NEEDS_POWER }
 
-    public final LegacyInventory items = new LegacyInventory(SLOT_COUNT, (slot, stack) -> true,
+    public final LegacyInventory items = new LegacyInventory(SLOT_COUNT,
+            (slot, stack) -> slot == OUTPUT || slot < OUTPUT && acceptsInput(stack),
             slot -> 64, this::setChanged);
     private final TrackedEnergyHandler energy = new TrackedEnergyHandler(CAPACITY, RECEIVE_PER_TICK, 0,
             RECEIVE_PER_TICK, 0, () -> level == null ? 0 : level.getGameTime(), this::setChanged);
@@ -61,6 +62,12 @@ public final class CrucibleControllerEntity extends BlockEntity implements MenuP
 
     public CrucibleControllerEntity(BlockPos pos, BlockState state) {
         super(VortechsInc.CRUCIBLE_CONTROLLER_ENTITY.get(), pos, state);
+    }
+
+    private boolean acceptsInput(ItemStack stack) {
+        return level instanceof ServerLevel server && !stack.isEmpty()
+                && server.recipeAccess().recipeMap().byType(VortechsInc.CRUCIBLE_TYPE.get()).stream()
+                .anyMatch(holder -> holder.value().first().test(stack) || holder.value().second().test(stack));
     }
 
     int receiveEnergy(int amount, TransactionContext transaction) {
