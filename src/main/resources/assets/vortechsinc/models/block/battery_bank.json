@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "vortechsinc:block/battery_bank_side",
+    "side": "vortechsinc:block/battery_bank_side",
+    "front": "vortechsinc:block/battery_bank_front"
+  }
+}

@@ -62,6 +62,12 @@ Right-click for fuel, returned-container, burn-time and FE displays. A hopper ab
 
 Cables accept **pushed** standard FE and forward only what loaded consumers accept. They do not actively pull from passive-only sources or load chunks. Unloaded sections disconnect transport until loaded again. A safety bound of 4,096 connected loaded cable blocks prevents unbounded traversal; larger connected networks accept no transfer. Breaking or replacing a cable changes routing immediately. There are no cable tiers, losses, buffers, waterlogging, or side modes in this version. Use a pickaxe to recover cable.
 
+**Battery Bank.** Craft four Red Copper Plates in the corners, four Red Copper Power Cells on the edges, and one Red Copper Cable in the center. The resulting block starts empty, even when crafted with charged cells.
+
+The bank stores **256,000 FE**. The arrow-marked front faces you when placed and supplies up to **200 FE/t**. The other five faces accept power pushed by generators and cables, sharing a separate **200 FE/t** input limit. For parallel banks, connect inputs to a shared generator-side cable run and fronts to a separate consumer-side run. Each cable run retains its own shared transfer limit.
+
+Right-click to see the fill bar and exact stored FE. Charge saves with the placed block. A pickaxe recovers an empty bank.
+
 One generator supplies the sustained 20 FE/t demand of two Electric Furnaces. External power remains optional: Mekanism generators and cables can be mixed with ours, and our generator/cable can feed Mekanism storage.
 
 ## Drill and rechargeable power cells

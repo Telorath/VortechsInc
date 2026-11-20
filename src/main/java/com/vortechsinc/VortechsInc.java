@@ -152,6 +152,14 @@ public final class VortechsInc {
             "red_copper_cable", () -> new BlockEntityType<>(RedCopperCableEntity::new, CABLE.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<FuelGeneratorMenu>> GENERATOR_MENU = MENUS.register(
             "fuel_generator", () -> IMenuTypeExtension.create((id, inv, data) -> new FuelGeneratorMenu(id, inv, data.readBlockPos())));
+    public static final DeferredBlock<BatteryBankBlock> BATTERY_BANK = BLOCKS.register("battery_bank", id ->
+            new BatteryBankBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id))
+                    .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()));
+    public static final DeferredItem<BlockItem> BATTERY_BANK_ITEM = ITEMS.registerSimpleBlockItem(BATTERY_BANK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBankEntity>> BATTERY_BANK_ENTITY =
+            ENTITIES.register("battery_bank", () -> new BlockEntityType<>(BatteryBankEntity::new, BATTERY_BANK.get()));
+    public static final DeferredHolder<MenuType<?>, MenuType<BatteryBankMenu>> BATTERY_BANK_MENU =
+            MENUS.register("battery_bank", () -> new MenuType<>(BatteryBankMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricFurnaceEntity>> FURNACE_ENTITY = ENTITIES.register(
             "electric_furnace", () -> new BlockEntityType<>(ElectricFurnaceEntity::new, FURNACE.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<ElectricFurnaceMenu>> FURNACE_MENU = MENUS.register(
@@ -179,6 +187,7 @@ public final class VortechsInc {
                     MACHINED_PARTS.forEach(out::accept);
                     out.accept(MACHINING_TABLE_ITEM);
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
+                    out.accept(BATTERY_BANK_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
                     out.accept(WALL_CLIMBER);
                     out.accept(CRUCIBLE_FRAME_ITEM); out.accept(CRUCIBLE_CONTROLLER_ITEM); out.accept(BLUE_IRON_INGOT);
@@ -202,5 +211,6 @@ public final class VortechsInc {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, GENERATOR_ENTITY.get(), (entity, side) -> entity.energy);
         event.registerBlockEntity(Capabilities.Item.BLOCK, GENERATOR_ENTITY.get(), (entity, side) -> entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CABLE_ENTITY.get(), (entity, side) -> entity.energy(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, BATTERY_BANK_ENTITY.get(), BatteryBankEntity::energy);
     }
 }

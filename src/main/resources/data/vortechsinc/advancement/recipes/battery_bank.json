@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_power_cell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": ["vortechsinc:red_copper_power_cell"] }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["has_power_cell"]
+  ],
+  "rewards": {
+    "recipes": ["vortechsinc:battery_bank"]
+  }
+}

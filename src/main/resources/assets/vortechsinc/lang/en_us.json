@@ -9,6 +9,7 @@
   "screen.vortechsinc.status.2": "Output blocked",
   "screen.vortechsinc.status.3": "Insufficient power",
   "block.vortechsinc.fuel_generator": "Fuel Generator",
+  "block.vortechsinc.battery_bank": "Battery Bank",
   "block.vortechsinc.red_copper_cable": "Red Copper Cable",
   "screen.vortechsinc.fuel": "Fuel",
   "screen.vortechsinc.remainder": "Return",

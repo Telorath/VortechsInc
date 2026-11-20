@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "CWC",
+    "PCP"
+  ],
+  "key": {
+    "P": "vortechsinc:red_copper_plate",
+    "C": "vortechsinc:red_copper_power_cell",
+    "W": "vortechsinc:red_copper_cable"
+  },
+  "result": {
+    "id": "vortechsinc:battery_bank",
+    "count": 1
+  }
+}

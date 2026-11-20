@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "vortechsinc:block/battery_bank" },
+    "facing=east": { "model": "vortechsinc:block/battery_bank", "y": 90 },
+    "facing=south": { "model": "vortechsinc:block/battery_bank", "y": 180 },
+    "facing=west": { "model": "vortechsinc:block/battery_bank", "y": 270 }
+  }
+}
