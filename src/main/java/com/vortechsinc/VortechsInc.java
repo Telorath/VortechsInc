@@ -58,6 +58,8 @@ public final class VortechsInc {
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<DrillItem> DRILL = ITEMS.register("red_copper_drill", key -> new DrillItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
+    public static final DeferredItem<ChainsawItem> CHAINSAW = ITEMS.register("red_copper_chainsaw", key -> new ChainsawItem(
+            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<WallClimberItem> WALL_CLIMBER = ITEMS.register("portable_wall_climber", key ->
             new WallClimberItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredHolder<EntityType<?>, EntityType<WallClimberEntity>> WALL_CLIMBER_ENTITY =
@@ -78,6 +80,8 @@ public final class VortechsInc {
             "red_copper_charging_station", () -> IMenuTypeExtension.create((id, inv, data) -> new ChargingStationMenu(id, inv, data.readBlockPos())));
     public static final DeferredHolder<MenuType<?>, MenuType<DrillMenu>> DRILL_MENU = MENUS.register(
             "red_copper_drill", () -> IMenuTypeExtension.create((id, inv, data) -> new DrillMenu(id, inv, data.readVarInt())));
+    public static final DeferredHolder<MenuType<?>, MenuType<ChainsawMenu>> CHAINSAW_MENU = MENUS.register(
+            "red_copper_chainsaw", () -> IMenuTypeExtension.create((id, inv, data) -> new ChainsawMenu(id, inv, data.readVarInt())));
     public static final DeferredHolder<MenuType<?>, MenuType<WallClimberMenu>> WALL_CLIMBER_MENU = MENUS.register(
             "portable_wall_climber", () -> IMenuTypeExtension.create((id, inv, data) ->
                     new WallClimberMenu(id, inv, data.readByte(), data.readVarInt())));
@@ -155,7 +159,7 @@ public final class VortechsInc {
                     MACHINED_PARTS.forEach(out::accept);
                     out.accept(MACHINING_TABLE_ITEM);
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
-                    out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHARGER_ITEM);
+                    out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
                     out.accept(WALL_CLIMBER);
                 }).build());
         TABS.register(bus);

@@ -141,6 +141,25 @@ public final class EquipmentGameTests {
         h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 0, "Full cell funds exactly 512 blocks");
         h.succeed();
     }
+    public static void chainsawMenuAndMining(GameTestHelper h) {
+        var p = player(h, "ChainsawTest"); var inv = p.getInventory();
+        ItemStack saw = VortechsInc.CHAINSAW.toStack(); inv.setItem(0, saw); inv.setItem(9, VortechsInc.POWER_CELL.toStack(64));
+        var menu = new ChainsawMenu(1, inv, 0);
+        menu.quickMoveStack(p, 1);
+        h.assertTrue(inv.getItem(9).getCount() == 63 && PowerCells.installed(saw).getCount() == 1, "Shift-click installs one cell in the chainsaw");
+        h.assertTrue(saw.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) == 1, "Unpowered chainsaw falls back to hand speed");
+        PowerCells.install(saw, cell(PowerCells.CAPACITY));
+        h.assertTrue(saw.getDestroySpeed(Blocks.OAK_LOG.defaultBlockState()) == 6 && saw.getDestroySpeed(Blocks.STONE.defaultBlockState()) == 1,
+                "Powered chainsaw is fast on logs and ordinary on other blocks");
+        h.assertTrue(saw.isCorrectToolForDrops(Blocks.OAK_LOG.defaultBlockState()), "Powered chainsaw harvests axe blocks");
+        p.getInventory().setSelectedSlot(0); h.setBlock(POS, Blocks.OAK_LOG); p.gameMode.destroyBlock(h.absolutePos(POS));
+        h.assertTrue(h.getBlockState(POS).isAir() && PowerCells.charge(PowerCells.installed(saw)) == PowerCells.CAPACITY - PowerCells.DRILL_COST,
+                "Successfully mined log consumes cell power");
+        PowerCells.install(saw, cell(24)); h.setBlock(POS, Blocks.OAK_LOG); p.gameMode.destroyBlock(h.absolutePos(POS));
+        h.assertTrue(PowerCells.charge(PowerCells.installed(saw)) == 24, "Insufficient charge is preserved");
+        h.assertTrue(!saw.isDamageableItem() && menu.stillValid(p), "Chainsaw has no durability buffer and keeps its cell menu bound");
+        h.succeed();
+    }
     public static void generatorCableChargesCell(GameTestHelper h) {
         var s = station(h); s.items.setStackInSlot(0, cell(0));
         h.setBlock(POS.west(), VortechsInc.CABLE.get()); h.setBlock(POS.west(2), VortechsInc.GENERATOR.get());

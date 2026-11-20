@@ -28,6 +28,10 @@ public final class ClientEvents {
                 () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
                 () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < 25 ? 2 : 1,
                 "screen.vortechsinc.drill."));
+        event.<com.vortechsinc.equipment.ChainsawMenu, CellScreen<com.vortechsinc.equipment.ChainsawMenu>>register(VortechsInc.CHAINSAW_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
+                () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
+                () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < 25 ? 2 : 1,
+                "screen.vortechsinc.chainsaw."));
         event.<com.vortechsinc.equipment.WallClimberMenu, CellScreen<com.vortechsinc.equipment.WallClimberMenu>>register(VortechsInc.WALL_CLIMBER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
                 () -> menu.cell.getItem(0).isEmpty() ? 0 : 1,
