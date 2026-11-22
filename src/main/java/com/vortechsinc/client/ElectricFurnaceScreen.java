@@ -1,6 +1,7 @@
 package com.vortechsinc.client;
 
 import com.vortechsinc.machine.ElectricFurnaceMenu;
+import com.vortechsinc.machine.ElectricFurnaceEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -11,7 +12,9 @@ public final class ElectricFurnaceScreen extends AbstractContainerScreen<Electri
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         drawBackground(g);
         super.extractRenderState(g, mouseX, mouseY, partialTick);
-        g.text(font, Component.translatable("screen.vortechsinc.status." + menu.data.get(3)), leftPos + 8, topPos + 60, 0xff3c4146, false);
+        Component status = Component.translatable("screen.vortechsinc.status." + menu.data.get(3));
+        if (menu.data.get(3) == 1) status = Component.translatable("screen.vortechsinc.status.1", ElectricFurnaceEntity.FE_PER_TICK);
+        g.text(font, status, leftPos + 8, topPos + 60, 0xff3c4146, false);
         if (hovering(mouseX, mouseY, 151, 24, 12, 38))
             g.setTooltipForNextFrame(font, Component.literal(menu.data.get(2) + " / 20,000 FE"), mouseX, mouseY);
     }

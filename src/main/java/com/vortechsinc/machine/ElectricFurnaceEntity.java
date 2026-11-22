@@ -82,7 +82,7 @@ public final class ElectricFurnaceEntity extends BlockEntity implements MenuProv
         } else {
             var holder = match.get();
             if (!holder.id().equals(activeRecipe)) { progress = 0; activeRecipe = holder.id(); setChanged(); }
-            duration = Math.max(1, (holder.value().cookingTime() + 1) / 2);
+            duration = Math.max(1, (int) (holder.value().cookingTime() * 0.8));
             ItemStack result = holder.value().assemble(new SingleRecipeInput(items.getStackInSlot(0)));
             if (fits(result) && energy.getAmountAsInt() >= FE_PER_TICK) {
                 energy.set(energy.getAmountAsInt() - FE_PER_TICK);

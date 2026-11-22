@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import com.vortechsinc.equipment.PowerCells;
+import com.vortechsinc.transfer.MenuSlotTransfers;
 
 public final class ChargingStationMenu extends AbstractContainerMenu {
     public final ChargingStationEntity entity;
@@ -30,10 +31,10 @@ public final class ChargingStationMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index < 1) { if (!moveItemStackTo(stack, 1, 37, true)) return ItemStack.EMPTY; }
-        else if (getSlot(0).mayPlace(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
+        else if (getSlot(0).mayPlace(stack)) { if (!MenuSlotTransfers.insert(this, stack, 0, 1)) return ItemStack.EMPTY; }
         else if (index < 28) { if (!moveItemStackTo(stack, 28, 37, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(stack, 1, 28, false)) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
+        MenuSlotTransfers.writeRemainder(slot, stack);
         if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
         slot.onTake(player, stack); return original;
     }

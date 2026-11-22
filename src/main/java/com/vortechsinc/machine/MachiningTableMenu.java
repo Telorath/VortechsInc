@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import com.vortechsinc.transfer.ItemInputRule;
+import com.vortechsinc.transfer.MenuSlotTransfers;
 import com.vortechsinc.transfer.ValidatedItemSlot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -193,8 +194,7 @@ public final class MachiningTableMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         }
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
-        else slot.setChanged();
+        MenuSlotTransfers.writeRemainder(slot, stack);
         if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
         slot.onTake(player, stack);
         return original;

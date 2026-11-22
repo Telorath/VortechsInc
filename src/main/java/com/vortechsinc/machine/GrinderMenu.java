@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import com.vortechsinc.transfer.ValidatedItemSlot;
+import com.vortechsinc.transfer.MenuSlotTransfers;
 
 public final class GrinderMenu extends AbstractContainerMenu {
     public final GrinderEntity entity; public final ContainerData data;
@@ -24,14 +25,14 @@ public final class GrinderMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index < 2) { if (!moveItemStackTo(stack, 2, 38, true)) return ItemStack.EMPTY; }
         else {
-            slots.getFirst().safeInsert(stack);
+            MenuSlotTransfers.insert(this, stack, 0, 1);
             if (stack.getCount() == original.getCount()) {
                 if (index < 29) { if (!moveItemStackTo(stack, 29, 38, false)) return ItemStack.EMPTY; }
                 else if (!moveItemStackTo(stack, 2, 29, false)) return ItemStack.EMPTY;
             }
         }
         if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
-        slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
+        MenuSlotTransfers.writeRemainder(slot, stack);
         slot.onTake(player, stack);
         return original;
     }

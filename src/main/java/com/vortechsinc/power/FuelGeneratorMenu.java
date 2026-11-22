@@ -6,6 +6,7 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import com.vortechsinc.transfer.ValidatedItemSlot;
+import com.vortechsinc.transfer.MenuSlotTransfers;
 
 public final class FuelGeneratorMenu extends AbstractContainerMenu {
     public final FuelGeneratorEntity entity;
@@ -31,10 +32,12 @@ public final class FuelGeneratorMenu extends AbstractContainerMenu {
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index < 2) { if (!moveItemStackTo(stack, 2, 38, true)) return ItemStack.EMPTY; }
-        else if (getSlot(0).mayPlace(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
+        else if (getSlot(0).mayPlace(stack)) {
+            if (!MenuSlotTransfers.insert(this, stack, 0, 1)) return ItemStack.EMPTY;
+        }
         else if (index < 29) { if (!moveItemStackTo(stack, 29, 38, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(stack, 2, 29, false)) return ItemStack.EMPTY;
-        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
+        MenuSlotTransfers.writeRemainder(slot, stack);
         if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;
         slot.onTake(player, stack); return original;
     }

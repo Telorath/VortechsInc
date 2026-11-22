@@ -29,7 +29,7 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public final class FuelGeneratorEntity extends BlockEntity implements MenuProvider {
-    public static final int CAPACITY = 20_000, GENERATION = 40, OUTPUT = 200;
+    public static final int CAPACITY = 20_000, GENERATION = 20, OUTPUT = 200;
     private int burnRemaining, burnTotal;
     public final ItemInputRule fuelInput = new ItemInputRule(stack -> fuelTime(stack) > 0);
     public final LegacyInventory items = new LegacyInventory(2,

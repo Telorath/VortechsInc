@@ -12,6 +12,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import com.vortechsinc.transfer.ItemInputRule;
 import com.vortechsinc.transfer.ValidatedItemSlot;
+import com.vortechsinc.transfer.MenuSlotTransfers;
 
 public final class CrucibleMenu extends AbstractContainerMenu {
     private static final int FIRST_PLAYER_SLOT = CrucibleControllerEntity.SLOT_COUNT;
@@ -79,20 +80,12 @@ public final class CrucibleMenu extends AbstractContainerMenu {
             }
         }
 
-        slot.setByPlayer(stack.isEmpty() ? ItemStack.EMPTY : stack);
+        MenuSlotTransfers.writeRemainder(slot, stack);
         slot.onTake(player, stack);
         return original;
     }
 
     private void moveToInputs(ItemStack stack) {
-        // LegacyInventory returns copies, so merge via Slot.safeInsert to write the new count back.
-        for (int index = 0; index < CrucibleControllerEntity.OUTPUT && !stack.isEmpty(); index++) {
-            Slot input = getSlot(index);
-            if (ItemStack.isSameItemSameComponents(input.getItem(), stack)) input.safeInsert(stack);
-        }
-        for (int index = 0; index < CrucibleControllerEntity.OUTPUT && !stack.isEmpty(); index++) {
-            Slot input = getSlot(index);
-            if (!input.hasItem()) input.safeInsert(stack);
-        }
+        MenuSlotTransfers.insert(this, stack, 0, CrucibleControllerEntity.OUTPUT);
     }
 }

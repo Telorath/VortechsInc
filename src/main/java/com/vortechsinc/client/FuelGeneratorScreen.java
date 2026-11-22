@@ -1,6 +1,7 @@
 package com.vortechsinc.client;
 
 import com.vortechsinc.power.FuelGeneratorMenu;
+import com.vortechsinc.power.FuelGeneratorEntity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,9 @@ public final class FuelGeneratorScreen extends AbstractContainerScreen<FuelGener
         super.extractRenderState(g, mouseX, mouseY, partialTick);
         g.text(font, Component.translatable("screen.vortechsinc.fuel"), leftPos + 48, topPos + 23, 0xff3c4146, false);
         g.text(font, Component.translatable("screen.vortechsinc.remainder"), leftPos + 105, topPos + 23, 0xff3c4146, false);
-        g.text(font, Component.translatable("screen.vortechsinc.generator." + menu.data.get(3)), leftPos + 8, topPos + 60, 0xff3c4146, false);
+        Component status = Component.translatable("screen.vortechsinc.generator." + menu.data.get(3));
+        if (menu.data.get(3) == 1) status = Component.translatable("screen.vortechsinc.generator.1", FuelGeneratorEntity.GENERATION);
+        g.text(font, status, leftPos + 8, topPos + 60, 0xff3c4146, false);
         if (hovering(mouseX, mouseY, 151, 24, 12, 38))
             g.setTooltipForNextFrame(font, Component.literal(menu.data.get(2) + " / 20,000 FE"), mouseX, mouseY);
         if (hovering(mouseX, mouseY, 78, 40, 24, 7))
