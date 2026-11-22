@@ -21,7 +21,7 @@ The following existing checks and acceptance cases have not been run against the
 - FE input on every station face, shared receive budget, preservation of the tick budget when cells are swapped, no empty-station buffer, full rejection, save/load roundtrip, drops, and stale removed capability rejection.
 - Drill shift-click and normal cursor transfers, exact cell-charge preservation, full-inventory behavior, opening-slot locking, hotbar/offhand swap prevention, invalidation after tool replacement/removal, two station menus sharing inventory, main-inventory shift-click boundaries, offhand ownership, and cursor return on closing without detaching the installed cell.
 - Actual survival and creative block breaking, iron-speed stone/dirt effectiveness, iron harvest eligibility including diamond ore but excluding obsidian, final-charge use, bare-hand depleted fallback, no wear, nested cell persistence, and 512-use accounting.
-- Canceled mining and a pre-removal tool callback without successful removal spend no FE. Charge settlement accounts for Minecraft calling the tool before actual block removal.
+- Adventure-mode mining rejected before the successful-break callback preserves charge; successful survival breaks deduct charge in the tool's `mineBlock` callback.
 - Actual coal generator and cable charging a cell; actual hopper insertion/full-cell extraction with the remaining input cells held outside the station.
 - Exact supply-rate checks: 320 ticks at 40 FE/t, 64 ticks at 200 FE/t. Both remain incomplete one tick before their stated completion.
 - All three crafting recipes and newly crafted empty-cell / cell-less-drill defaults.

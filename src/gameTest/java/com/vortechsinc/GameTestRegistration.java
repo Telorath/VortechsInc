@@ -35,7 +35,7 @@ public final class GameTestRegistration {
             test("drill_mining_and_persistence", EquipmentGameTests::drillMiningAndPersistence),
             test("generator_cable_charges_cell", EquipmentGameTests::generatorCableChargesCell, 380),
             test("charging_hoppers_never_buffer_cells", EquipmentGameTests::chargingHoppersNeverBufferCells, 380),
-            test("canceled_and_failed_mining_conserve_charge", EquipmentGameTests::canceledAndFailedMiningConserveCharge),
+            test("failed_mining_conserves_charge", EquipmentGameTests::failedMiningConservesCharge),
             test("exact_charging_rates", EquipmentGameTests::exactChargingRates, 340),
             test("equipment_recipes", EquipmentGameTests::equipmentRecipes),
             test("station_menus_share_one_cell", EquipmentGameTests::stationMenusShareOneCell),

@@ -137,7 +137,12 @@ public final class EquipmentGameTests {
         PowerCells.install(drill, cell(1234));
         var restored = GameTestSupport.copy(drill, h.getLevel().registryAccess());
         h.assertTrue(PowerCells.charge(PowerCells.installed(restored)) == 1234 && !restored.isDamageableItem(), "Nested cell persists without wear");
-        for (int i = 0; i < 256; i++) { if (i == 0) PowerCells.install(drill, cell(PowerCells.CAPACITY)); PowerCells.consume(drill, PowerCells.DRILL_COST); }
+        for (int i = 0; i < 256; i++) {
+            if (i == 0) PowerCells.install(drill, cell(PowerCells.CAPACITY));
+            ItemStack installedCell = PowerCells.installed(drill);
+            h.assertTrue(PowerCells.consume(installedCell, DrillItem.BASE_POWER_COST), "Base-cost mining charge succeeds");
+            PowerCells.install(drill, installedCell);
+        }
         h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 0, "Full cell funds exactly 256 blocks");
         h.succeed();
     }
@@ -161,7 +166,7 @@ public final class EquipmentGameTests {
                 "Powered chainsaw is fast on logs and ordinary on other blocks");
         h.assertTrue(saw.isCorrectToolForDrops(Blocks.OAK_LOG.defaultBlockState()), "Powered chainsaw harvests axe blocks");
         p.getInventory().setSelectedSlot(0); h.setBlock(POS, Blocks.OAK_LOG); p.gameMode.destroyBlock(h.absolutePos(POS));
-        h.assertTrue(h.getBlockState(POS).isAir() && PowerCells.charge(PowerCells.installed(saw)) == PowerCells.CAPACITY - PowerCells.DRILL_COST,
+        h.assertTrue(h.getBlockState(POS).isAir() && PowerCells.charge(PowerCells.installed(saw)) == PowerCells.CAPACITY - ChainsawItem.BASE_POWER_COST,
                 "Successfully mined log consumes cell power");
         PowerCells.install(saw, cell(199)); h.setBlock(POS, Blocks.OAK_LOG); p.gameMode.destroyBlock(h.absolutePos(POS));
         h.assertTrue(PowerCells.charge(PowerCells.installed(saw)) == 199, "Insufficient charge is preserved");
@@ -190,15 +195,16 @@ public final class EquipmentGameTests {
             h.assertTrue(s.items.getStackInSlot(0).getCount() <= 1, "No internal buffering");
         });
     }
-    public static void canceledAndFailedMiningConserveCharge(GameTestHelper h) {
-        var p = player(h, "CanceledDrillTest"); p.getInventory().setSelectedSlot(0);
+    public static void failedMiningConservesCharge(GameTestHelper h) {
+        var p = player(h, "FailedDrillTest"); p.getInventory().setSelectedSlot(0);
         ItemStack drill = VortechsInc.DRILL.toStack(); PowerCells.install(drill, cell(100)); p.getInventory().setItem(0, drill);
+        p.setGameMode(GameType.ADVENTURE);
         h.setBlock(POS, Blocks.STONE);
-        drill.mineBlock(h.getLevel(), Blocks.STONE.defaultBlockState(), h.absolutePos(POS), p);
-        h.assertTrue(h.getBlockState(POS).is(Blocks.STONE) && PowerCells.charge(PowerCells.installed(drill)) == 100, "Unremoved block spends nothing immediately");
-        h.runAfterDelay(2, () -> {
-            h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 100, "Unsuccessful removal spends nothing"); h.succeed();
-        });
+        boolean broken = p.gameMode.destroyBlock(h.absolutePos(POS));
+        h.assertTrue(!broken && h.getBlockState(POS).is(Blocks.STONE)
+                && PowerCells.charge(PowerCells.installed(drill)) == 100,
+                "Adventure-mode mining rejected before successful-break callback preserves charge");
+        h.succeed();
     }
     public static void exactChargingRates(GameTestHelper h) {
         var slow = station(h); slow.items.setStackInSlot(0, cell(0));

@@ -18,12 +18,13 @@ public final class DrillMenu extends AbstractContainerMenu {
     private static final int MAIN_INVENTORY_START = 1;
     private static final int HOTBAR_START = MAIN_INVENTORY_START + 27;
     private static final int PLAYER_INVENTORY_END = HOTBAR_START + 9;
+    private static final int MOTOR_SLOT = PLAYER_INVENTORY_END;
 
     private final Inventory inventory;
     private final int toolSlot;
     private final ItemStack tool;
     public final Container cell;
-    public int miningCost() { return PowerCells.miningCost(tool); }
+    public int miningCost() { return VortechsInc.DRILL.get().currentPowerCost(slots.get(MOTOR_SLOT).hasItem()); }
 
     public DrillMenu(int id, Inventory inv, int toolSlot) {
         super(VortechsInc.DRILL_MENU.get(), id);

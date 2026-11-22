@@ -41,7 +41,8 @@ public final class WallClimberEntity extends Entity {
     private static final double STEP = 0.10;
     private static final double MAX_TRANSFER_DOWN = 1.05;
     private static final double MAX_TRANSFER_UP = 0.50;
-    private static final int MOVE_COST = 8;
+    public static final int BASE_MOVE_POWER_COST = 32;
+    public int currentMovePowerCost() { return BASE_MOVE_POWER_COST; }
     private static final int INPUT_TIMEOUT = 5;
 
     private Direction outward = Direction.NORTH;
@@ -184,13 +185,13 @@ public final class WallClimberEntity extends Entity {
                 || !clear(sweepVertically(getBoundingBox(), dy), rider)
                 || !clear(sweepVertically(riderBox(rider, seat()), dy), rider)) {
             stopWithStatus(rider, "end_of_travel");
-        } else if (PowerCells.charge(cell) < MOVE_COST) {
+        } else if (!PowerCells.hasCharge(cell, currentMovePowerCost())) {
             stopWithStatus(rider, "low_power");
         } else {
             // The cage and rider sweeps above validate the complete fixed-axis step.
             setPos(getX(), getY() + dy, getZ());
             positionRider(rider);
-            PowerCells.setCharge(cell, PowerCells.charge(cell) - MOVE_COST);
+            PowerCells.consume(cell, currentMovePowerCost());
         }
     }
 

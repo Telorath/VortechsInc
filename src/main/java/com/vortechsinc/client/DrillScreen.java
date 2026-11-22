@@ -35,8 +35,9 @@ public final class DrillScreen extends AbstractContainerScreen<DrillMenu> {
 
         ItemStack cell = menu.cell.getItem(0);
         int charge = PowerCells.charge(cell);
+        int capacity = Math.max(1, PowerCells.capacity(cell));
         int barWidth = imageWidth - 2 * BAR_X;
-        int fill = (barWidth - 2) * charge / PowerCells.CAPACITY;
+        int fill = (barWidth - 2) * charge / capacity;
         graphics.fill(BAR_X, BAR_Y, BAR_X + barWidth, BAR_Y + BAR_HEIGHT, 0xff34393e);
         if (fill > 0) {
             graphics.fill(BAR_X + 1, BAR_Y + 1, BAR_X + 1 + fill, BAR_Y + BAR_HEIGHT - 1, 0xffdb6247);
@@ -54,7 +55,8 @@ public final class DrillScreen extends AbstractContainerScreen<DrillMenu> {
                 && mouseY >= topPos + BAR_Y && mouseY < topPos + BAR_Y + BAR_HEIGHT) {
             int charge = PowerCells.charge(menu.cell.getItem(0));
             graphics.setTooltipForNextFrame(font,
-                    Component.translatable("tooltip.vortechsinc.charge", charge, PowerCells.CAPACITY), mouseX, mouseY);
+                    Component.translatable("tooltip.vortechsinc.charge", charge,
+                            Math.max(1, PowerCells.capacity(menu.cell.getItem(0)))), mouseX, mouseY);
         }
     }
 

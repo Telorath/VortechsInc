@@ -72,7 +72,7 @@ public final class WallClimberItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13f * PowerCells.charge(PowerCells.installed(stack)) / PowerCells.CAPACITY);
+        return PowerCells.barWidth(PowerCells.installed(stack), 13);
     }
 
     @Override
@@ -92,7 +92,7 @@ public final class WallClimberItem extends Item {
                                 Consumer<Component> lines, TooltipFlag flag) {
         ItemStack cell = PowerCells.installed(stack);
         lines.accept(cell.isEmpty() ? Component.translatable("tooltip.vortechsinc.no_cell")
-                : Component.translatable("tooltip.vortechsinc.charge", PowerCells.charge(cell), PowerCells.CAPACITY));
+                : Component.translatable("tooltip.vortechsinc.charge", PowerCells.charge(cell), PowerCells.capacity(cell)));
         lines.accept(Component.translatable("climber.vortechsinc.deploy_hint"));
     }
 }

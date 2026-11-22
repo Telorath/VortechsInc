@@ -24,15 +24,20 @@ public final class ClientEvents {
     }
     private static void screens(RegisterMenuScreensEvent event) {
         event.<com.vortechsinc.power.ChargingStationMenu, CellScreen<com.vortechsinc.power.ChargingStationMenu>>register(VortechsInc.CHARGER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
-                () -> menu.data.get(0), () -> menu.data.get(1), "screen.vortechsinc.charger."));
+                () -> menu.data.get(0), () -> menu.data.get(1), () -> 0,
+                () -> Math.max(1, com.vortechsinc.equipment.PowerCells.capacity(menu.slots.get(0).getItem())), "screen.vortechsinc.charger."));
         event.register(VortechsInc.DRILL_MENU.get(), DrillScreen::new);
         event.<com.vortechsinc.equipment.ChainsawMenu, CellScreen<com.vortechsinc.equipment.ChainsawMenu>>register(VortechsInc.CHAINSAW_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
-                () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < 25 ? 2 : 1,
+                () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < menu.currentPowerCost() ? 2 : 1,
+                menu::currentPowerCost,
+                () -> Math.max(1, com.vortechsinc.equipment.PowerCells.capacity(menu.cell.getItem(0))),
                 "screen.vortechsinc.chainsaw."));
         event.<com.vortechsinc.equipment.WallClimberMenu, CellScreen<com.vortechsinc.equipment.WallClimberMenu>>register(VortechsInc.WALL_CLIMBER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
-                () -> menu.cell.getItem(0).isEmpty() ? 0 : 1,
+                () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < menu.currentPowerCost() ? 2 : 1,
+                menu::currentPowerCost,
+                () -> Math.max(1, com.vortechsinc.equipment.PowerCells.capacity(menu.cell.getItem(0))),
                 "screen.vortechsinc.wall_climber."));
         event.register(VortechsInc.MACHINING_TABLE_MENU.get(), MachiningTableScreen::new);
         event.register(VortechsInc.CRUCIBLE_MENU.get(), CrucibleScreen::new);

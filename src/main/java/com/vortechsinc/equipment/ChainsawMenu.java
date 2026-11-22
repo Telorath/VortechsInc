@@ -11,6 +11,7 @@ public final class ChainsawMenu extends AbstractContainerMenu {
     private final int toolSlot;
     private final ItemStack tool;
     public final Container cell;
+    public int currentPowerCost() { return VortechsInc.CHAINSAW.get().currentPowerCost(tool); }
     public ChainsawMenu(int id, Inventory inv, int toolSlot) {
         super(VortechsInc.CHAINSAW_MENU.get(), id);
         this.inventory = inv; this.toolSlot = toolSlot;

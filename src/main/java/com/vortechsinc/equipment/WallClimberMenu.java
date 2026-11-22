@@ -14,6 +14,7 @@ public final class WallClimberMenu extends AbstractContainerMenu {
     private final ItemStack packedItem;
     private final int packedSlot;
     public final Container cell;
+    public int currentPowerCost() { return climber == null ? WallClimberEntity.BASE_MOVE_POWER_COST : climber.currentMovePowerCost(); }
 
     public WallClimberMenu(int id, Inventory inventory, byte source, int sourceId) {
         this(id, inventory,

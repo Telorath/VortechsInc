@@ -62,11 +62,11 @@ public final class VortechsInc {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CrucibleRecipe>> CRUCIBLE_SERIALIZER =
             RECIPE_SERIALIZERS.register("crucible", () -> CrucibleRecipe.SERIALIZER);
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_CHARGE = COMPONENTS.register("cell_charge",
-            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final java.util.function.Supplier<DataComponentType<Long>> CELL_TRANSFER_TICK = COMPONENTS.register("cell_transfer_tick",
             () -> DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_TRANSFER_USED = COMPONENTS.register("cell_transfer_used",
-            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.TRANSFER)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final java.util.function.Supplier<DataComponentType<Integer>> REVOLVER_ROUNDS = COMPONENTS.register("revolver_rounds",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 6)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final java.util.function.Supplier<DataComponentType<ItemContainerContents>> DRILL_MODULES = COMPONENTS.register(
@@ -204,7 +204,6 @@ public final class VortechsInc {
     }
 
     public VortechsInc(IEventBus bus) {
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(MiningCharges::endTick);
         COMPONENTS.register(bus);
         WORLD_ENTITIES.register(bus);
         bus.addListener(WallClimberControl::register);
