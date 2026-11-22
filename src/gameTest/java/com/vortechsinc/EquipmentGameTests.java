@@ -122,23 +122,23 @@ public final class EquipmentGameTests {
         h.assertTrue(drill.getDestroySpeed(Blocks.STONE.defaultBlockState()) == 6 && drill.getDestroySpeed(Blocks.DIRT.defaultBlockState()) == 6, "Iron-speed pickaxe and shovel");
         h.assertTrue(drill.isCorrectToolForDrops(Blocks.DIAMOND_ORE.defaultBlockState()) && !drill.isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "Iron harvest access excludes diamond-required blocks");
         h.setBlock(POS, Blocks.STONE); p.gameMode.destroyBlock(h.absolutePos(POS));
-        h.assertTrue(h.getBlockState(POS).isAir() && PowerCells.charge(PowerCells.installed(drill)) == 12775, "Real survival break costs 25 FE");
+        h.assertTrue(h.getBlockState(POS).isAir() && PowerCells.charge(PowerCells.installed(drill)) == PowerCells.CAPACITY - 200, "Real survival break costs 200 FE");
         h.setBlock(POS, Blocks.TORCH); p.gameMode.destroyBlock(h.absolutePos(POS));
-        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 12775, "Instant blocks cost no FE");
+        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == PowerCells.CAPACITY - 200, "Instant blocks cost no FE");
         p.setGameMode(GameType.CREATIVE); h.setBlock(POS, Blocks.STONE); p.gameMode.destroyBlock(h.absolutePos(POS));
-        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 12775, "Creative mining costs no FE");
-        p.setGameMode(GameType.SURVIVAL); PowerCells.install(drill, cell(25));
+        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == PowerCells.CAPACITY - 200, "Creative mining costs no FE");
+        p.setGameMode(GameType.SURVIVAL); PowerCells.install(drill, cell(200));
         h.setBlock(POS, Blocks.DIRT); p.gameMode.destroyBlock(h.absolutePos(POS));
         h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 0 && drill.getDestroySpeed(Blocks.DIRT.defaultBlockState()) == 1, "Last charge powers one break then hand speed");
         h.assertTrue(!drill.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()), "Empty drill cannot harvest stone");
-        PowerCells.install(drill, cell(24));
+        PowerCells.install(drill, cell(199));
         h.setBlock(POS, Blocks.STONE); p.gameMode.destroyBlock(h.absolutePos(POS));
-        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 24, "Insufficient charge remains untouched");
+        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 199, "Insufficient charge remains untouched");
         PowerCells.install(drill, cell(1234));
         var restored = GameTestSupport.copy(drill, h.getLevel().registryAccess());
         h.assertTrue(PowerCells.charge(PowerCells.installed(restored)) == 1234 && !restored.isDamageableItem(), "Nested cell persists without wear");
-        for (int i = 0; i < 512; i++) { if (i == 0) PowerCells.install(drill, cell(PowerCells.CAPACITY)); PowerCells.consume(drill); }
-        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 0, "Full cell funds exactly 512 blocks");
+        for (int i = 0; i < 256; i++) { if (i == 0) PowerCells.install(drill, cell(PowerCells.CAPACITY)); PowerCells.consume(drill, PowerCells.DRILL_COST); }
+        h.assertTrue(PowerCells.charge(PowerCells.installed(drill)) == 0, "Full cell funds exactly 256 blocks");
         h.succeed();
     }
     public static void chainsawMenuAndMining(GameTestHelper h) {
@@ -163,8 +163,8 @@ public final class EquipmentGameTests {
         p.getInventory().setSelectedSlot(0); h.setBlock(POS, Blocks.OAK_LOG); p.gameMode.destroyBlock(h.absolutePos(POS));
         h.assertTrue(h.getBlockState(POS).isAir() && PowerCells.charge(PowerCells.installed(saw)) == PowerCells.CAPACITY - PowerCells.DRILL_COST,
                 "Successfully mined log consumes cell power");
-        PowerCells.install(saw, cell(24)); h.setBlock(POS, Blocks.OAK_LOG); p.gameMode.destroyBlock(h.absolutePos(POS));
-        h.assertTrue(PowerCells.charge(PowerCells.installed(saw)) == 24, "Insufficient charge is preserved");
+        PowerCells.install(saw, cell(199)); h.setBlock(POS, Blocks.OAK_LOG); p.gameMode.destroyBlock(h.absolutePos(POS));
+        h.assertTrue(PowerCells.charge(PowerCells.installed(saw)) == 199, "Insufficient charge is preserved");
         h.assertTrue(!saw.isDamageableItem() && menu.stillValid(p), "Chainsaw has no durability buffer and keeps its cell menu bound");
         h.succeed();
     }

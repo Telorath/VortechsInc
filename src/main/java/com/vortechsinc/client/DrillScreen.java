@@ -41,8 +41,9 @@ public final class DrillScreen extends AbstractContainerScreen<DrillMenu> {
         if (fill > 0) {
             graphics.fill(BAR_X + 1, BAR_Y + 1, BAR_X + 1 + fill, BAR_Y + BAR_HEIGHT - 1, 0xffdb6247);
         }
-        int status = cell.isEmpty() ? 0 : charge >= PowerCells.DRILL_COST ? 1 : 2;
-        graphics.text(font, Component.translatable(LABEL + status, PowerCells.DRILL_COST),
+        int cost = menu.miningCost();
+        int status = cell.isEmpty() ? 0 : charge >= cost ? 1 : 2;
+        graphics.text(font, Component.translatable(LABEL + status, cost),
                 BAR_X, 62, 0xff3c4146, false);
     }
 

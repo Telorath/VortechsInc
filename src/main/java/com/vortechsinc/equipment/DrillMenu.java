@@ -23,6 +23,7 @@ public final class DrillMenu extends AbstractContainerMenu {
     private final int toolSlot;
     private final ItemStack tool;
     public final Container cell;
+    public int miningCost() { return PowerCells.miningCost(tool); }
 
     public DrillMenu(int id, Inventory inv, int toolSlot) {
         super(VortechsInc.DRILL_MENU.get(), id);

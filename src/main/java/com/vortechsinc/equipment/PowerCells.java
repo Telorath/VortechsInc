@@ -10,7 +10,7 @@ import java.util.List;
 
 /** Shared Red Copper tier contract. All charge mutation goes through this service. */
 public final class PowerCells {
-    public static final int CAPACITY = 12_800, TRANSFER = 200, DRILL_COST = 25;
+    public static final int CAPACITY = 51_200, TRANSFER = 200, DRILL_COST = 200, MOTORIZED_DRILL_COST = 1_000;
     public static final ItemInputRule CELL_INPUT_RULE = new ItemInputRule(PowerCells::compatible);
     private PowerCells() {}
     public static boolean compatible(ItemStack cell) { return cell.is(VortechsInc.POWER_CELL.get()); }
@@ -40,9 +40,13 @@ public final class PowerCells {
         if (cell.isEmpty()) tool.remove(DataComponents.CONTAINER);
         else tool.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(cell)));
     }
-    public static boolean powered(ItemStack tool) { return charge(installed(tool)) >= DRILL_COST; }
-    public static void consume(ItemStack tool) {
+    public static int miningCost(ItemStack tool) {
+        return tool.is(VortechsInc.DRILL.get()) && DrillModule.MOTOR.isInstalled(tool)
+                ? MOTORIZED_DRILL_COST : DRILL_COST;
+    }
+    public static boolean powered(ItemStack tool) { return charge(installed(tool)) >= miningCost(tool); }
+    public static void consume(ItemStack tool, int cost) {
         ItemStack cell = installed(tool);
-        if (charge(cell) >= DRILL_COST) { setCharge(cell, charge(cell) - DRILL_COST); install(tool, cell); }
+        if (charge(cell) >= cost) { setCharge(cell, charge(cell) - cost); install(tool, cell); }
     }
 }

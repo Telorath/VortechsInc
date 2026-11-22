@@ -11,11 +11,11 @@ import java.util.Map;
 
 /** Vanilla calls mineBlock before removal. Settle only after the block actually changes. */
 public final class MiningCharges {
-    private record Pending(Level level, BlockPos pos, BlockState state) {}
+    private record Pending(Level level, BlockPos pos, BlockState state, int cost) {}
     private static final Map<ItemStack, ArrayList<Pending>> PENDING = new IdentityHashMap<>();
     private MiningCharges() {}
     public static void record(ItemStack drill, Level level, BlockPos pos, BlockState state) {
-        PENDING.computeIfAbsent(drill, ignored -> new ArrayList<>()).add(new Pending(level, pos.immutable(), state));
+        PENDING.computeIfAbsent(drill, ignored -> new ArrayList<>()).add(new Pending(level, pos.immutable(), state, PowerCells.miningCost(drill)));
     }
     public static void settle(ItemStack drill) {
         var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
@@ -25,16 +25,16 @@ public final class MiningCharges {
     private static void settle(ItemStack drill, boolean endTick) {
         var pending = PENDING.get(drill);
         if (pending == null) return;
-        int charges = 0;
+        var costs = new ArrayList<Integer>();
         var iterator = pending.iterator();
         while (iterator.hasNext()) {
             Pending entry = iterator.next();
             boolean removed = entry.level.getBlockState(entry.pos) != entry.state;
-            if (removed || endTick) { iterator.remove(); if (removed) charges++; }
+            if (removed || endTick) { iterator.remove(); if (removed) costs.add(entry.cost()); }
         }
         if (pending.isEmpty()) PENDING.remove(drill);
         // Remove completed entries before calling the shared service, which also settles pending work.
-        for (int i = 0; i < charges; i++) PowerCells.consume(drill);
+        for (int cost : costs) PowerCells.consume(drill, cost);
     }
     public static void endTick(ServerTickEvent.Post event) {
         for (ItemStack drill : new ArrayList<>(PENDING.keySet())) settle(drill, true);
