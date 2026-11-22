@@ -11,7 +11,7 @@ RESOURCES = Path(__file__).resolve().parents[1] / "src/main/resources"
 
 
 def machining_part_models():
-    for material in ("iron", "copper", "gold", "red_copper"):
+    for material in ("iron", "copper", "gold", "red_copper", "blue_iron"):
         for shape in ("plate", "rod", "gear", "coil"):
             part = f"{material}_{shape}"
             item_model = f"vortechsinc:item/{part}"

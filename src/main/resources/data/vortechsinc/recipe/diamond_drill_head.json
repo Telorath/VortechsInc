@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "DID",
+    " R "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "I": "vortechsinc:blue_iron_rod",
+    "R": "vortechsinc:blue_iron_plate"
+  },
+  "result": {
+    "id": "vortechsinc:diamond_drill_head",
+    "count": 1
+  }
+}

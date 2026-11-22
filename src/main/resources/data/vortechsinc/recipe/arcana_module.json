@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "CBC"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "C": "minecraft:copper_ingot",
+    "B": "#c:ingots/blue_iron"
+  },
+  "result": {
+    "id": "vortechsinc:arcana_module",
+    "count": 1
+  }
+}

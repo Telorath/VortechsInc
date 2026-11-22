@@ -1,0 +1,10 @@
+{
+  "type": "vortechsinc:machining",
+  "ingredient": "vortechsinc:blue_iron_ingot",
+  "input_count": 1,
+  "result": {
+    "id": "vortechsinc:blue_iron_rod",
+    "count": 1
+  },
+  "processing_time": 20
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "GBG",
+    " R "
+  ],
+  "key": {
+    "C": "vortechsinc:copper_coil",
+    "G": "vortechsinc:iron_gear",
+    "B": "#c:ingots/blue_iron",
+    "R": "vortechsinc:red_copper_rod"
+  },
+  "result": {
+    "id": "vortechsinc:blue_iron_motor",
+    "count": 1
+  }
+}

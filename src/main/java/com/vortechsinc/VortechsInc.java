@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -68,6 +69,9 @@ public final class VortechsInc {
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, PowerCells.TRANSFER)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final java.util.function.Supplier<DataComponentType<Integer>> REVOLVER_ROUNDS = COMPONENTS.register("revolver_rounds",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, 6)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final java.util.function.Supplier<DataComponentType<ItemContainerContents>> DRILL_MODULES = COMPONENTS.register(
+            "drill_modules", () -> DataComponentType.<ItemContainerContents>builder()
+                    .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build());
     public static final DeferredItem<Item> RED_COPPER_CARTRIDGE = ITEMS.registerSimpleItem("red_copper_cartridge");
     public static final DeferredItem<RedCopperRevolverItem> RED_COPPER_REVOLVER = ITEMS.register("red_copper_revolver", key ->
             new RedCopperRevolverItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
@@ -75,6 +79,10 @@ public final class VortechsInc {
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<DrillItem> DRILL = ITEMS.register("red_copper_drill", key -> new DrillItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
+    public static final DeferredItem<Item> BLUE_IRON_MOTOR = ITEMS.registerSimpleItem("blue_iron_motor");
+    public static final DeferredItem<Item> DIAMOND_DRILL_HEAD = ITEMS.registerSimpleItem("diamond_drill_head");
+    public static final DeferredItem<Item> ARCANA_MODULE = ITEMS.register("arcana_module", key -> new Item(
+            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key)).stacksTo(1).enchantable(14)));
     public static final DeferredItem<ChainsawItem> CHAINSAW = ITEMS.register("red_copper_chainsaw", key -> new ChainsawItem(
             new Item.Properties().sword(ToolMaterial.IRON, 3.0F, -2.4F).setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<WallClimberItem> WALL_CLIMBER = ITEMS.register("portable_wall_climber", key ->
@@ -187,7 +195,7 @@ public final class VortechsInc {
 
     private static List<DeferredItem<Item>> registerMachinedParts() {
         var parts = new ArrayList<DeferredItem<Item>>();
-        for (String material : List.of("iron", "copper", "gold", "red_copper")) {
+        for (String material : List.of("iron", "copper", "gold", "red_copper", "blue_iron")) {
             for (String shape : List.of("plate", "rod", "gear", "coil")) {
                 parts.add(ITEMS.registerSimpleItem(material + "_" + shape));
             }
@@ -209,6 +217,7 @@ public final class VortechsInc {
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
                     out.accept(BATTERY_BANK_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
+                    out.accept(BLUE_IRON_MOTOR); out.accept(DIAMOND_DRILL_HEAD); out.accept(ARCANA_MODULE);
                     out.accept(RED_COPPER_CARTRIDGE); out.accept(RED_COPPER_REVOLVER);
                     out.accept(WALL_CLIMBER);
                     out.accept(CRUCIBLE_FRAME_ITEM); out.accept(CRUCIBLE_CONTROLLER_ITEM); out.accept(BLUE_IRON_INGOT);

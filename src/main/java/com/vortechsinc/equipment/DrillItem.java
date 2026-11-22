@@ -1,6 +1,8 @@
 package com.vortechsinc.equipment;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup.RegistryLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -10,18 +12,35 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import java.util.List;
 
 public final class DrillItem extends Item {
     public DrillItem(Properties properties) { super(properties.stacksTo(1)); }
     private boolean effective(BlockState state) { return state.is(BlockTags.MINEABLE_WITH_PICKAXE) || state.is(BlockTags.MINEABLE_WITH_SHOVEL); }
     @Override public float getDestroySpeed(ItemStack stack, BlockState state) {
-        return PowerCells.powered(stack) && effective(state) ? 6f : 1f;
+        if (!effective(state) || !PowerCells.powered(stack)) return 1f;
+        return (DrillModule.MOTOR.isInstalled(stack) ? ToolMaterial.DIAMOND : ToolMaterial.IRON).speed();
     }
     @Override public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        return PowerCells.powered(stack) && effective(state) && !state.is(BlockTags.INCORRECT_FOR_IRON_TOOL);
+        ToolMaterial head = DrillModule.HEAD.isInstalled(stack) ? ToolMaterial.DIAMOND : ToolMaterial.IRON;
+        return effective(state) && !state.is(head.incorrectBlocksForDrops()) && PowerCells.powered(stack);
+    }
+    @Override public int getEnchantmentLevel(ItemInstance stack, Holder<Enchantment> enchantment) {
+        return arcanaEnchantments(stack).getLevel(enchantment);
+    }
+    @Override public ItemEnchantments getAllEnchantments(ItemStack stack, RegistryLookup<Enchantment> lookup) {
+        return arcanaEnchantments(stack);
+    }
+    @Override public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
+        return false;
+    }
+    private static ItemEnchantments arcanaEnchantments(ItemInstance stack) {
+        // Expose gameplay effects without adding a second enchantment component to the drill.
+        ItemStackTemplate arcana = DrillModule.ARCANA.installedTemplate(stack);
+        return arcana == null ? ItemEnchantments.EMPTY : arcana.getTagEnchantments();
     }
     @Override public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
         if (!level.isClientSide() && !(miner instanceof Player p && p.isCreative())
@@ -48,6 +67,6 @@ public final class DrillItem extends Item {
         ItemStack cell = PowerCells.installed(stack);
         lines.accept(cell.isEmpty() ? Component.translatable("tooltip.vortechsinc.no_cell") :
                 Component.translatable("tooltip.vortechsinc.charge", PowerCells.charge(cell), PowerCells.CAPACITY));
-        lines.accept(Component.translatable("tooltip.vortechsinc.swap"));
+        lines.accept(Component.translatable("tooltip.vortechsinc.drill.swap"));
     }
 }

@@ -28,7 +28,7 @@ IRI
 IRI
 ```
 
-Power the table directly from the Fuel Generator or through Red Copper Cable. Insert iron, copper, gold, or Red Copper ingots. Click the desired Plate, Rod, Gear, or Coil to queue one part. Shift-click to fill the available output space with a batch limited by the input on hand. Each part takes one ingot, 20 ticks, and 400 FE. The table accepts up to 200 FE/t and stores 20,000 FE.
+Power the table directly from the Fuel Generator or through Red Copper Cable. Insert iron, copper, gold, Red Copper, or Blue Iron ingots. Click the desired Plate, Rod, Gear, or Coil to queue one part. Shift-click to fill the available output space with a batch limited by the input on hand. Each part takes one ingot, 20 ticks, and 400 FE. The table accepts up to 200 FE/t and stores 20,000 FE.
 
 The table saves its inventory, charge, and pending work. It pauses on low power or a blocked output and cancels pending work if the input can no longer supply the queue. Load and collect items through the screen. Breaking the block drops its inventory and discards stored FE and partial progress. Use a pickaxe to recover it.
 

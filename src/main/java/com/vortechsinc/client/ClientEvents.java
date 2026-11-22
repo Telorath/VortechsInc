@@ -25,10 +25,7 @@ public final class ClientEvents {
     private static void screens(RegisterMenuScreensEvent event) {
         event.<com.vortechsinc.power.ChargingStationMenu, CellScreen<com.vortechsinc.power.ChargingStationMenu>>register(VortechsInc.CHARGER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> menu.data.get(0), () -> menu.data.get(1), "screen.vortechsinc.charger."));
-        event.<com.vortechsinc.equipment.DrillMenu, CellScreen<com.vortechsinc.equipment.DrillMenu>>register(VortechsInc.DRILL_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
-                () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
-                () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < 25 ? 2 : 1,
-                "screen.vortechsinc.drill."));
+        event.register(VortechsInc.DRILL_MENU.get(), DrillScreen::new);
         event.<com.vortechsinc.equipment.ChainsawMenu, CellScreen<com.vortechsinc.equipment.ChainsawMenu>>register(VortechsInc.CHAINSAW_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
                 () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < 25 ? 2 : 1,
