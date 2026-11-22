@@ -144,6 +144,14 @@ public final class EquipmentGameTests {
     public static void chainsawMenuAndMining(GameTestHelper h) {
         var p = player(h, "ChainsawTest"); var inv = p.getInventory();
         ItemStack saw = VortechsInc.CHAINSAW.toStack(); inv.setItem(0, saw); inv.setItem(9, VortechsInc.POWER_CELL.toStack(64));
+        var sawAttributes = saw.get(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS);
+        h.assertTrue(sawAttributes != null && sawAttributes.modifiers().stream().anyMatch(entry ->
+                        entry.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+                                && entry.modifier().amount() == 6.0)
+                        && sawAttributes.modifiers().stream().anyMatch(entry ->
+                        entry.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)
+                                && entry.modifier().amount() == -2.4),
+                "Chainsaw has iron-sword attack damage and swing speed");
         var menu = new ChainsawMenu(1, inv, 0);
         menu.quickMoveStack(p, 1);
         h.assertTrue(inv.getItem(9).getCount() == 63 && PowerCells.installed(saw).getCount() == 1, "Shift-click installs one cell in the chainsaw");

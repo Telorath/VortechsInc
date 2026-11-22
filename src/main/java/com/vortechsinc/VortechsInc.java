@@ -76,7 +76,7 @@ public final class VortechsInc {
     public static final DeferredItem<DrillItem> DRILL = ITEMS.register("red_copper_drill", key -> new DrillItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<ChainsawItem> CHAINSAW = ITEMS.register("red_copper_chainsaw", key -> new ChainsawItem(
-            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
+            new Item.Properties().sword(ToolMaterial.IRON, 3.0F, -2.4F).setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<WallClimberItem> WALL_CLIMBER = ITEMS.register("portable_wall_climber", key ->
             new WallClimberItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredHolder<EntityType<?>, EntityType<WallClimberEntity>> WALL_CLIMBER_ENTITY =
