@@ -39,8 +39,9 @@ public final class WallClimberEntity extends Entity {
     private static final double LOWER_ROLLER = 0.12;
     private static final double UPPER_ROLLER = 0.67;
     private static final double STEP = 0.10;
-    private static final double MAX_TRANSFER_DOWN = 1.05;
-    private static final double MAX_TRANSFER_UP = 0.50;
+    private static final double MAX_TRANSFER_DOWN = 1.75;
+    private static final double MAX_TRANSFER_UP = 0.75;
+    private static final double MAX_TRANSFER_HORIZONTAL = 2.0;
     public static final int BASE_MOVE_POWER_COST = 32;
     public int currentMovePowerCost() { return BASE_MOVE_POWER_COST; }
     private static final int INPUT_TIMEOUT = 5;
@@ -86,7 +87,7 @@ public final class WallClimberEntity extends Entity {
             if (player instanceof ServerPlayer server) openCellMenu(server);
             return InteractionResult.SUCCESS_SERVER;
         }
-        if (isRemoved() || isVehicle() || player.isPassenger() || !canBoardFrom(player)
+        if (isRemoved() || isVehicle() || player.isPassenger()
                 || !level().mayInteract(player, blockPosition())) {
             status(player, "need_landing");
             return InteractionResult.FAIL;
@@ -102,7 +103,8 @@ public final class WallClimberEntity extends Entity {
             discard();
         } else if (PowerCells.compatible(player.getItemInHand(hand))) {
             swapCell(player, hand);
-        } else if (hasGrip(getY()) && clear(getBoundingBox(), player) && player.startRiding(this)) {
+        } else if (canBoardFrom(player) && hasGrip(getY())
+                && clear(getBoundingBox(), player) && player.startRiding(this)) {
             status(player, "ride_hint", PowerCells.charge(cell));
         } else {
             status(player, "support_lost");
@@ -229,15 +231,14 @@ public final class WallClimberEntity extends Entity {
     }
 
     private boolean canBoardFrom(Player player) {
-        if (!player.onGround() || !isSafeFooting(player, player.position())) return false;
-        return canTransfer(player, player.position());
+        return hasNearbyBoardingLanding(player);
     }
 
     private boolean hasNearbyBoardingLanding(Player player) {
         BlockPos origin = BlockPos.containing(player.position());
-        for (int dy = -2; dy <= 2; dy++) {
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
+        for (int dy = -3; dy <= 3; dy++) {
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
                     BlockPos pos = origin.offset(dx, dy, dz);
                     if (!level().hasChunkAt(pos) || !level().isInWorldBounds(pos)
                             || !level().mayInteract(player, pos)) continue;
@@ -253,7 +254,8 @@ public final class WallClimberEntity extends Entity {
         Vec3 seat = seat();
         double dy = landing.y - seat.y;
         if (dy < -MAX_TRANSFER_DOWN || dy > MAX_TRANSFER_UP
-                || seat.subtract(landing).horizontalDistanceSqr() > 1.15 * 1.15) return false;
+                || seat.subtract(landing).horizontalDistanceSqr()
+                        > MAX_TRANSFER_HORIZONTAL * MAX_TRANSFER_HORIZONTAL) return false;
         // Step up before moving sideways, or move sideways before stepping down.
         Vec3 corner = dy < 0 ? new Vec3(landing.x, seat.y, landing.z) : new Vec3(seat.x, landing.y, seat.z);
         AABB seatBox = riderBox(player, seat);
