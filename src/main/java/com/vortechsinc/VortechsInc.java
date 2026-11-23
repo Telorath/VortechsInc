@@ -112,6 +112,15 @@ public final class VortechsInc {
             "red_copper_charging_station", () -> new BlockEntityType<>(ChargingStationEntity::new, CHARGER.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<ChargingStationMenu>> CHARGER_MENU = MENUS.register(
             "red_copper_charging_station", () -> IMenuTypeExtension.create((id, inv, data) -> new ChargingStationMenu(id, inv, data.readBlockPos())));
+    public static final DeferredBlock<ChargingStationBlock> BLUE_IRON_CHARGER = BLOCKS.register("blue_iron_charging_station", () -> new ChargingStationBlock(
+            BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "blue_iron_charging_station")))
+                    .mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops()
+                    .lightLevel(state -> state.getValue(ChargingStationBlock.LIT) ? 10 : 0), true));
+    public static final DeferredItem<BlockItem> BLUE_IRON_CHARGER_ITEM = ITEMS.registerSimpleBlockItem(BLUE_IRON_CHARGER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlueIronChargingStationEntity>> BLUE_IRON_CHARGER_ENTITY = ENTITIES.register(
+            "blue_iron_charging_station", () -> new BlockEntityType<>(BlueIronChargingStationEntity::new, BLUE_IRON_CHARGER.get()));
+    public static final DeferredHolder<MenuType<?>, MenuType<BlueIronChargingStationMenu>> BLUE_IRON_CHARGER_MENU = MENUS.register(
+            "blue_iron_charging_station", () -> IMenuTypeExtension.create((id, inv, data) -> new BlueIronChargingStationMenu(id, inv, data.readBlockPos())));
     public static final DeferredHolder<MenuType<?>, MenuType<DrillMenu>> DRILL_MENU = MENUS.register(
             "red_copper_drill", () -> IMenuTypeExtension.create((id, inv, data) -> new DrillMenu(id, inv, data.readVarInt())));
     public static final DeferredHolder<MenuType<?>, MenuType<ChainsawMenu>> CHAINSAW_MENU = MENUS.register(
@@ -239,7 +248,8 @@ public final class VortechsInc {
                     out.accept(BATTERY_BANK_ITEM); out.accept(STEAM_UPGRADE_KIT);
                     out.accept(WATER_COLLECTOR_ITEM); out.accept(FLUID_PIPE_ITEM); out.accept(BLUE_IRON_TANK_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
-                    out.accept(POWER_CELL); out.accept(BLUE_IRON_POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
+                    out.accept(BLUE_IRON_POWER_CELL);
+                    out.accept(BLUE_IRON_CHARGER_ITEM);
                     out.accept(BLUE_IRON_MOTOR); out.accept(DIAMOND_DRILL_HEAD); out.accept(ARCANA_MODULE);
                     out.accept(RED_COPPER_CARTRIDGE); out.accept(RED_COPPER_REVOLVER);
                     out.accept(WALL_CLIMBER);
@@ -258,6 +268,8 @@ public final class VortechsInc {
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new CellEnergy(access), BLUE_IRON_POWER_CELL);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.energy());
         event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.automation(side));
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, BLUE_IRON_CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.energy());
+        event.registerBlockEntity(Capabilities.Item.BLOCK, BLUE_IRON_CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, FURNACE_ENTITY.get(), (entity, side) -> entity.energy);
         event.registerBlockEntity(Capabilities.Item.BLOCK, FURNACE_ENTITY.get(), (entity, side) -> entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, GRINDER_ENTITY.get(), (entity, side) -> entity.energy);

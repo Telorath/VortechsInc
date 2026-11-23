@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["BIB", "ICI", "BIB"],
+  "key": {
+    "B": "#c:ingots/blue_iron",
+    "I": "minecraft:iron_ingot",
+    "C": "vortechsinc:red_copper_charging_station"
+  },
+  "result": { "id": "vortechsinc:blue_iron_charging_station", "count": 1 }
+}

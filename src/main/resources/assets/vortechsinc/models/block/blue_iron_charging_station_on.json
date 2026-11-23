@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "vortechsinc:block/red_copper_charging_station_top",
+    "side": "vortechsinc:block/blue_iron_charging_station_side",
+    "front": "vortechsinc:block/blue_iron_charging_station_front_on"
+  }
+}

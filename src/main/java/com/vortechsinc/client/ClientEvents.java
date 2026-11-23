@@ -26,6 +26,7 @@ public final class ClientEvents {
         event.<com.vortechsinc.power.ChargingStationMenu, CellScreen<com.vortechsinc.power.ChargingStationMenu>>register(VortechsInc.CHARGER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> menu.data.get(0), () -> menu.data.get(1), () -> 0,
                 () -> Math.max(1, com.vortechsinc.equipment.PowerCells.capacity(menu.slots.get(0).getItem())), "screen.vortechsinc.charger."));
+        event.register(VortechsInc.BLUE_IRON_CHARGER_MENU.get(), BlueIronChargingStationScreen::new);
         event.register(VortechsInc.DRILL_MENU.get(), DrillScreen::new);
         event.<com.vortechsinc.equipment.ChainsawMenu, CellScreen<com.vortechsinc.equipment.ChainsawMenu>>register(VortechsInc.CHAINSAW_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),

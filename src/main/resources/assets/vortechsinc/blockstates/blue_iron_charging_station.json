@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,lit=false": { "model": "vortechsinc:block/blue_iron_charging_station", "y": 0 },
+    "facing=east,lit=false": { "model": "vortechsinc:block/blue_iron_charging_station", "y": 90 },
+    "facing=south,lit=false": { "model": "vortechsinc:block/blue_iron_charging_station", "y": 180 },
+    "facing=west,lit=false": { "model": "vortechsinc:block/blue_iron_charging_station", "y": 270 },
+    "facing=north,lit=true": { "model": "vortechsinc:block/blue_iron_charging_station_on", "y": 0 },
+    "facing=east,lit=true": { "model": "vortechsinc:block/blue_iron_charging_station_on", "y": 90 },
+    "facing=south,lit=true": { "model": "vortechsinc:block/blue_iron_charging_station_on", "y": 180 },
+    "facing=west,lit=true": { "model": "vortechsinc:block/blue_iron_charging_station_on", "y": 270 }
+  }
+}
