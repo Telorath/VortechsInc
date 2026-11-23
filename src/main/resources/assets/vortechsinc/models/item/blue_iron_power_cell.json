@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "vortechsinc:item/blue_iron_power_cell"
+  }
+}

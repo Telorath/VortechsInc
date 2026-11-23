@@ -80,6 +80,8 @@ public final class VortechsInc {
             new RedCopperRevolverItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<PowerCellItem> POWER_CELL = ITEMS.register("red_copper_power_cell", key -> new PowerCellItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
+    public static final DeferredItem<PowerCellItem> BLUE_IRON_POWER_CELL = ITEMS.register("blue_iron_power_cell", key -> new PowerCellItem(
+            new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key)), PowerCells.CAPACITY * 10, PowerCells.TRANSFER));
     public static final DeferredItem<DrillItem> DRILL = ITEMS.register("red_copper_drill", key -> new DrillItem(
             new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<Item> BLUE_IRON_MOTOR = ITEMS.registerSimpleItem("blue_iron_motor");
@@ -237,6 +239,7 @@ public final class VortechsInc {
                     out.accept(BATTERY_BANK_ITEM); out.accept(STEAM_UPGRADE_KIT);
                     out.accept(WATER_COLLECTOR_ITEM); out.accept(FLUID_PIPE_ITEM); out.accept(BLUE_IRON_TANK_ITEM);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
+                    out.accept(POWER_CELL); out.accept(BLUE_IRON_POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
                     out.accept(BLUE_IRON_MOTOR); out.accept(DIAMOND_DRILL_HEAD); out.accept(ARCANA_MODULE);
                     out.accept(RED_COPPER_CARTRIDGE); out.accept(RED_COPPER_REVOLVER);
                     out.accept(WALL_CLIMBER);
@@ -252,6 +255,7 @@ public final class VortechsInc {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CRUCIBLE_FRAME_ENTITY.get(),
                 (entity, side) -> entity.isRemoved() ? null : entity.energy());
         event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new CellEnergy(access), POWER_CELL);
+        event.registerItem(Capabilities.Energy.ITEM, (stack, access) -> new CellEnergy(access), BLUE_IRON_POWER_CELL);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.energy());
         event.registerBlockEntity(Capabilities.Item.BLOCK, CHARGER_ENTITY.get(), (entity, side) -> entity.isRemoved() ? null : entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, FURNACE_ENTITY.get(), (entity, side) -> entity.energy);

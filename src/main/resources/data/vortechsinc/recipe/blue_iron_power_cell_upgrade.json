@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "BCB",
+    " B "
+  ],
+  "key": {
+    "B": "#c:ingots/blue_iron",
+    "C": "vortechsinc:red_copper_power_cell"
+  },
+  "result": {
+    "id": "vortechsinc:blue_iron_power_cell",
+    "count": 1
+  }
+}
