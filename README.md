@@ -72,6 +72,14 @@ Right-click to see the fill bar and exact stored FE. Charge saves with the place
 
 One generator supplies the sustained 20 FE/t demand of two Electric Furnaces. External power remains optional: Mekanism generators and cables can be mixed with ours, and our generator/cable can feed Mekanism storage.
 
+## Fluid handling
+
+Place a **Water Collector** directly above a water source block. It collects up to 1,000 mB per second and leaves the source in place. Connect **Fluid Pipes** to the collector's top or sides and run them to a tank or the top of a steam-upgraded generator. Pipe junctions can feed several destinations, with nearer ports served first.
+
+A **Blue Iron Tank** holds up to **32,000 mB** of one fluid at a time. Right-click with an empty hand to check its contents, or with a bucket to fill or drain it. A pipe or fluid input below the tank receives up to 1,000 mB per second from the bottom outlet. When chaining tanks, place the receiving tank lower than the supplying tank. Fluid saves with the placed block. A pickaxe recovers an empty tank.
+
+All three blocks have crafting recipes. Unlock them by acquiring a Red Copper Plate for the collector, a copper ingot for the pipes, or a Blue Iron Plate for the tank.
+
 ## Drill and rechargeable power cells
 
 The **Red Copper Drill** combines an iron-speed pickaxe and shovel with **iron harvest access**. It mines one block at a time and cannot harvest diamond-required blocks such as obsidian. It has no durability, enchantments, area mode, or shovel path action. Sneak-right-click in either hand to open the cell slot; the drill stays locked in its opening inventory slot while the screen is open. Shift-click installs or removes one cell. A missing cell or less than 25 FE gives bare-hand speed and harvest rules.

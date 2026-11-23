@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#pipe",
+    "pipe": "minecraft:block/cut_copper",
+    "joint": "minecraft:block/oxidized_cut_copper"
+  },
+  "elements": [
+    {
+      "from": [5, 5, 5],
+      "to": [11, 11, 11],
+      "faces": {
+        "down": {"texture": "#joint"},
+        "up": {"texture": "#joint"},
+        "north": {"texture": "#joint"},
+        "south": {"texture": "#joint"},
+        "west": {"texture": "#joint"},
+        "east": {"texture": "#joint"}
+      }
+    }
+  ]
+}

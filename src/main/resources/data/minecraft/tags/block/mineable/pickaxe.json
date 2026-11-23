@@ -9,6 +9,9 @@
     "vortechsinc:red_copper_charging_station",
     "vortechsinc:machining_table",
     "vortechsinc:crucible_frame",
-    "vortechsinc:crucible_controller"
+    "vortechsinc:crucible_controller",
+    "vortechsinc:water_collector",
+    "vortechsinc:fluid_pipe",
+    "vortechsinc:blue_iron_tank"
   ]
 }

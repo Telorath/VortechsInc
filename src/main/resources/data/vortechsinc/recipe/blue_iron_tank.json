@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "IGI",
+    "PIP"
+  ],
+  "key": {
+    "P": "vortechsinc:blue_iron_plate",
+    "I": "vortechsinc:blue_iron_ingot",
+    "G": "minecraft:glass"
+  },
+  "result": {
+    "id": "vortechsinc:blue_iron_tank",
+    "count": 1
+  }
+}

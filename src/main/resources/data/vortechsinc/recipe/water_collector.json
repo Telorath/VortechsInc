@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "IBI",
+    "IPI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "P": "vortechsinc:red_copper_plate",
+    "B": "minecraft:bucket"
+  },
+  "result": {
+    "id": "vortechsinc:water_collector",
+    "count": 1
+  }
+}
