@@ -84,26 +84,37 @@ final class FluidGameTests {
         h.setBlock(corner, VortechsInc.FLUID_PIPE.get());
         h.setBlock(tankPos, VortechsInc.BLUE_IRON_TANK.get());
         var tank = port(h, tankPos, Direction.WEST);
+        var collectorStorage = port(h, collector, Direction.UP);
+        try (var transaction = Transaction.openRoot()) {
+            h.assertTrue(tank.insert(WATER, 31_500, transaction) == 31_500, "Tank starts with 500 mB of free space");
+            transaction.commit();
+        }
         h.assertTrue(h.getBlockState(corner).getValue(PipeBlock.EAST), "Pipe connects when the tank is placed");
 
         h.runAfterDelay(21, () -> {
-            h.assertTrue(tank.getAmountAsInt(0) == 0, "A dry collector produces no water");
+            h.assertTrue(tank.getAmountAsInt(0) == 31_500, "A dry collector produces no water");
             h.setBlock(collector.below(), Blocks.WATER);
         });
         h.runAfterDelay(41, () -> {
-            h.assertTrue(tank.getAmountAsInt(0) == 1_000 && tank.getResource(0).equals(WATER),
-                    "One interval sends a bucket of water around the pipe corner");
+            h.assertTrue(tank.getAmountAsInt(0) == 32_000 && tank.getResource(0).equals(WATER)
+                    && collectorStorage.getAmountAsInt(0) == 500,
+                    "A partial transfer preserves the collector's remaining water");
             h.assertTrue(h.getLevel().getFluidState(h.absolutePos(collector.below())).isSource(),
                     "Collection leaves the source block in place");
+            try (var transaction = Transaction.openRoot()) {
+                h.assertTrue(tank.extract(WATER, 500, transaction) == 500, "Free half a bucket of tank space");
+                transaction.commit();
+            }
             h.setBlock(corner, Blocks.AIR);
             h.assertTrue(!h.getBlockState(pipe).getValue(PipeBlock.SOUTH), "Removing a pipe retracts the connection");
         });
         h.runAfterDelay(64, () -> {
-            h.assertTrue(tank.getAmountAsInt(0) == 1_000, "A disconnected tank receives no water");
+            h.assertTrue(tank.getAmountAsInt(0) == 31_500, "A disconnected tank receives no water");
             h.setBlock(corner, VortechsInc.FLUID_PIPE.get());
         });
         h.runAfterDelay(85, () -> {
-            h.assertTrue(tank.getAmountAsInt(0) >= 2_000, "Replacing a pipe resumes collection");
+            h.assertTrue(tank.getAmountAsInt(0) == 32_000 && collectorStorage.getAmountAsInt(0) == 0,
+                    "Reconnecting transfers only the collector's remaining water without creating more");
             h.succeed();
         });
     }

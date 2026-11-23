@@ -55,7 +55,7 @@ public final class FluidStorageEntity extends BlockEntity {
 
     static void tick(Level level, BlockPos pos, BlockState state, FluidStorageEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), TRANSFER_INTERVAL) != 0) return;
-        if (entity.collector && entity.storage.getAmountAsInt(0) < FluidType.BUCKET_VOLUME
+        if (entity.collector && entity.storage.getAmountAsInt(0) == 0
                 && level.getFluidState(pos.below()).isSourceOfType(Fluids.WATER)) {
             entity.storage.set(0, WATER, FluidType.BUCKET_VOLUME);
         }
