@@ -15,8 +15,12 @@ public final class FuelGeneratorScreen extends AbstractContainerScreen<FuelGener
         g.text(font, Component.translatable("screen.vortechsinc.fuel"), leftPos + 48, topPos + 23, 0xff3c4146, false);
         g.text(font, Component.translatable("screen.vortechsinc.remainder"), leftPos + 105, topPos + 23, 0xff3c4146, false);
         Component status = Component.translatable("screen.vortechsinc.generator." + menu.data.get(3));
-        if (menu.data.get(3) == 1) status = Component.translatable("screen.vortechsinc.generator.1", FuelGeneratorEntity.GENERATION);
+        if (menu.data.get(3) == 1) status = Component.translatable("screen.vortechsinc.generator.1", menu.data.get(6));
         g.text(font, status, leftPos + 8, topPos + 60, 0xff3c4146, false);
+        if (menu.data.get(4) != 0 && hovering(mouseX, mouseY, 16, 24, 12, 34)) {
+            g.setTooltipForNextFrame(font, Component.translatable("screen.vortechsinc.generator_water",
+                    menu.data.get(5), FuelGeneratorEntity.WATER_CAPACITY), mouseX, mouseY);
+        }
         if (hovering(mouseX, mouseY, 151, 24, 12, 38))
             g.setTooltipForNextFrame(font, Component.literal(menu.data.get(2) + " / 20,000 FE"), mouseX, mouseY);
         if (hovering(mouseX, mouseY, 78, 40, 24, 7))
@@ -33,6 +37,11 @@ public final class FuelGeneratorScreen extends AbstractContainerScreen<FuelGener
         g.fill(x + 78, y + 40, x + 102, y + 47, 0xff555b60);
         int fuel = menu.data.get(1) <= 0 ? 0 : (int)(24L * menu.data.get(0) / menu.data.get(1));
         g.fill(x + 78, y + 40, x + 78 + fuel, y + 47, 0xffe6994f);
+        if (menu.data.get(4) != 0) {
+            g.fill(x + 16, y + 24, x + 28, y + 58, 0xff34393e);
+            int water = 32 * menu.data.get(5) / FuelGeneratorEntity.WATER_CAPACITY;
+            g.fill(x + 17, y + 57 - water, x + 27, y + 57, 0xff479bea);
+        }
         g.fill(x + 151, y + 24, x + 163, y + 62, 0xff34393e);
         int energy = 36 * menu.data.get(2) / 20000;
         g.fill(x + 152, y + 61 - energy, x + 162, y + 61, 0xffdb6247);

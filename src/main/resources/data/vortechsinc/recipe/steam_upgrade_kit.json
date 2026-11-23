@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "RGR",
+    " P "
+  ],
+  "key": {
+    "P": "vortechsinc:blue_iron_plate",
+    "B": "minecraft:bucket",
+    "R": "vortechsinc:red_copper_rod",
+    "G": "vortechsinc:blue_iron_gear"
+  },
+  "result": {
+    "id": "vortechsinc:steam_upgrade_kit",
+    "count": 1
+  }
+}

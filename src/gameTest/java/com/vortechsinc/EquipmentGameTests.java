@@ -176,7 +176,7 @@ public final class EquipmentGameTests {
     public static void generatorCableChargesCell(GameTestHelper h) {
         var s = station(h); s.items.setStackInSlot(0, cell(0));
         h.setBlock(POS.west(), VortechsInc.CABLE.get()); h.setBlock(POS.west(2), VortechsInc.GENERATOR.get());
-        FuelGeneratorEntity generator = h.getBlockEntity(POS.west(2), FuelGeneratorEntity.class); generator.items.setStackInSlot(0, new ItemStack(Items.COAL));
+        FuelGeneratorEntity generator = h.getBlockEntity(POS.west(2), FuelGeneratorEntity.class); generator.items.setStackInSlot(0, new ItemStack(Items.COAL, 2));
         h.succeedWhen(() -> h.assertTrue(GameTestSupport.amount(s.energy()) == PowerCells.CAPACITY, "Coal generator and cable fully charge one cell"));
     }
     public static void chargingHoppersNeverBufferCells(GameTestHelper h) {
@@ -184,7 +184,7 @@ public final class EquipmentGameTests {
         h.setBlock(POS.above(), Blocks.HOPPER); h.setBlock(POS.below(), Blocks.HOPPER);
         HopperBlockEntity top = h.getBlockEntity(POS.above(), HopperBlockEntity.class); top.setItem(0, VortechsInc.POWER_CELL.toStack(3));
         h.setBlock(POS.west(), VortechsInc.GENERATOR.get());
-        FuelGeneratorEntity generator = h.getBlockEntity(POS.west(), FuelGeneratorEntity.class); generator.items.setStackInSlot(0, new ItemStack(Items.COAL));
+        FuelGeneratorEntity generator = h.getBlockEntity(POS.west(), FuelGeneratorEntity.class); generator.items.setStackInSlot(0, new ItemStack(Items.COAL, 2));
         h.runAfterDelay(20, () -> {
             h.assertTrue(s.items.getStackInSlot(0).getCount() == 1 && top.getItem(0).getCount() == 2, "One charging cell with remainder outside station");
             HopperBlockEntity bottom = h.getBlockEntity(POS.below(), HopperBlockEntity.class); h.assertTrue(bottom.isEmpty(), "Partial cell stays in station");

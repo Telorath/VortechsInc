@@ -6,7 +6,20 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "vortechsinc:fuel_generator"
+          "name": "vortechsinc:fuel_generator",
+          "modifier": {
+            "type": "minecraft:copy_state",
+            "block": "vortechsinc:fuel_generator",
+            "properties": [
+              "steam_upgraded"
+            ],
+            "condition": {
+              "type": "minecraft:match_block",
+              "state": {
+                "steam_upgraded": "true"
+              }
+            }
+          }
         }
       ],
       "conditions": [

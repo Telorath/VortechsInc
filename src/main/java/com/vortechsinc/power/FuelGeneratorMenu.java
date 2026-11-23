@@ -9,10 +9,12 @@ import com.vortechsinc.transfer.ValidatedItemSlot;
 import com.vortechsinc.transfer.MenuSlotTransfers;
 
 public final class FuelGeneratorMenu extends AbstractContainerMenu {
+    static final int DATA_COUNT = 7;
+
     public final FuelGeneratorEntity entity;
     public final ContainerData data;
     public FuelGeneratorMenu(int id, Inventory inv, BlockPos pos) {
-        this(id, inv, (FuelGeneratorEntity) inv.player.level().getBlockEntity(pos), new SimpleContainerData(4));
+        this(id, inv, (FuelGeneratorEntity) inv.player.level().getBlockEntity(pos), new SimpleContainerData(DATA_COUNT));
     }
     public FuelGeneratorMenu(int id, Inventory inv, FuelGeneratorEntity entity, ContainerData data) {
         super(VortechsInc.GENERATOR_MENU.get(), id); this.entity = entity; this.data = data;

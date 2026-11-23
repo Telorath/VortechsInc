@@ -165,6 +165,7 @@ public final class VortechsInc {
             "grinder", () -> new BlockEntityType<>(GrinderEntity::new, GRINDER.get()));
     public static final DeferredHolder<MenuType<?>, MenuType<GrinderMenu>> GRINDER_MENU = MENUS.register(
             "grinder", () -> IMenuTypeExtension.create((id, inv, data) -> new GrinderMenu(id, inv, data.readBlockPos())));
+    public static final DeferredItem<Item> STEAM_UPGRADE_KIT = ITEMS.registerSimpleItem("steam_upgrade_kit");
     public static final DeferredBlock<FuelGeneratorBlock> GENERATOR = BLOCKS.register("fuel_generator", () -> new FuelGeneratorBlock(
             BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ID, "fuel_generator")))
                     .mapColor(MapColor.METAL).strength(3.5F).requiresCorrectToolForDrops()
@@ -214,7 +215,7 @@ public final class VortechsInc {
                     MACHINED_PARTS.forEach(out::accept);
                     out.accept(MACHINING_TABLE_ITEM);
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
-                    out.accept(BATTERY_BANK_ITEM);
+                    out.accept(BATTERY_BANK_ITEM); out.accept(STEAM_UPGRADE_KIT);
                     out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
                     out.accept(BLUE_IRON_MOTOR); out.accept(DIAMOND_DRILL_HEAD); out.accept(ARCANA_MODULE);
                     out.accept(RED_COPPER_CARTRIDGE); out.accept(RED_COPPER_REVOLVER);
@@ -239,6 +240,7 @@ public final class VortechsInc {
         event.registerBlockEntity(Capabilities.Item.BLOCK, GRINDER_ENTITY.get(), (entity, side) -> entity.automation(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, GENERATOR_ENTITY.get(), (entity, side) -> entity.energy);
         event.registerBlockEntity(Capabilities.Item.BLOCK, GENERATOR_ENTITY.get(), (entity, side) -> entity.automation(side));
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, GENERATOR_ENTITY.get(), FuelGeneratorEntity::waterInput);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, CABLE_ENTITY.get(), (entity, side) -> entity.energy(side));
         event.registerBlockEntity(Capabilities.Energy.BLOCK, BATTERY_BANK_ENTITY.get(), BatteryBankEntity::energy);
     }

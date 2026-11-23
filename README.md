@@ -54,7 +54,9 @@ IFI
 RIR
 ```
 
-It generates **40 FE/t** using ordinary furnace fuels and their normal burn durations. A coal or charcoal supplies 1,600 generation ticks / 64,000 FE. The 20,000-FE buffer pauses generation and preserves fuel time when fewer than 40 FE of space remain. It pushes energy to adjacent consumers or cables and exposes an output-only FE capability on every face, with **200 FE/t shared total output**.
+It generates **20 FE/t** using ordinary furnace fuels and their normal burn durations. A coal or charcoal supplies 1,600 generation ticks / 32,000 FE. The 20,000-FE buffer pauses generation and preserves fuel time when it cannot hold a full generation tick. It pushes energy to adjacent consumers or cables and exposes an output-only FE capability on every face, with **200 FE/t shared total output**.
+
+Right-click a placed generator with a **Steam Upgrade Kit** to upgrade it. Fill the 8,000 mB tank by right-clicking with water buckets or pumping water into the top. The generator produces **30 FE/t** while it can spend 1 mB of water each generation tick. A fully assisted coal or charcoal burn yields **48,000 FE**. A generator keeps its steam upgrade when mined and placed again, and starts with an empty tank.
 
 Right-click for fuel, returned-container, burn-time and FE displays. A hopper above or beside inserts fuel; one below extracts returned containers. Container fuels such as lava buckets return their empty bucket in the right slot and cannot start if that slot is blocked. Shift-click works for both slots. Fuel inventory, remaining burn time, and buffered FE save with the world. Breaking drops inventory, while FE and partially burned fuel time are lost. Use a pickaxe to recover the generator.
 
@@ -74,7 +76,7 @@ One generator supplies the sustained 20 FE/t demand of two Electric Furnaces. Ex
 
 The **Red Copper Drill** combines an iron-speed pickaxe and shovel with **iron harvest access**. It mines one block at a time and cannot harvest diamond-required blocks such as obsidian. It has no durability, enchantments, area mode, or shovel path action. Sneak-right-click in either hand to open the cell slot; the drill stays locked in its opening inventory slot while the screen is open. Shift-click installs or removes one cell. A missing cell or less than 25 FE gives bare-hand speed and harvest rules.
 
-Each **Red Copper Power Cell** stores **12,800 FE**, shared by all tools of this tier. The drill spends **25 FE per successful nonzero-hardness block break** (512 blocks per full cell), including blocks outside its effective tool categories. Canceled/failed breaks, instant blocks, attacks, and creative mining spend no FE. Tools and cells never wear out. Tooltips and charge bars display remaining power.
+Each **Red Copper Power Cell** stores **51,200 FE**, shared by all tools of this tier. The drill spends **25 FE per successful nonzero-hardness block break** (2,048 blocks per full cell), including blocks outside its effective tool categories. Canceled/failed breaks, instant blocks, attacks, and creative mining spend no FE. Tools and cells never wear out. Tooltips and charge bars display remaining power.
 
 Empty cells stack to **64**; full cells form a separate stack of **64**. Partially charged cells stay individually, even when their charge matches. Newly crafted cells are empty and drills have no installed cell. Individual loose cells accept standard FE from compatible external item chargers, up to 200 FE/t; multi-cell stacks cannot be charged in place. The drill itself cannot receive FE, and cells do not export FE into machines.
 
@@ -87,7 +89,7 @@ RIP             WD            ICI
                R              RIR
 ```
 
-The **Red Copper Charging Station** holds **exactly one cell**, with no second slot or internal FE buffer. Connect any face to a generator or Red Copper Cable and insert a cell through its screen. It accepts up to **200 FE/t total across all faces** directly into that cell. Empty or full stations accept no FE. A full charge takes **16 seconds** from one generator (40 FE/t) or **3.2 seconds** with a sustained 200 FE/t supply; cable capacity and other consumers still apply.
+The **Red Copper Charging Station** holds **exactly one cell**, with no second slot or internal FE buffer. Connect any face to a generator or Red Copper Cable and insert a cell through its screen. It accepts up to **200 FE/t total across all faces** directly into that cell. Empty or full stations accept no FE. A full charge takes **128 seconds** from one dry generator (20 FE/t) or **12.8 seconds** with a sustained 200 FE/t supply; cable capacity and other consumers still apply.
 
 A hopper above or beside inserts one non-full cell from its external stack. A hopper below extracts only a full cell. Waiting cells remain outside the station, so automation does not add stack buffering to this tier. Players may manually insert a full cell or remove a partial one. The screen shows charge and empty, charging, waiting-for-power, or full status. Inventory and cell charge persist across saves. Breaking the station releases the installed cell with its charge intact; a pickaxe recovers the station.
 
