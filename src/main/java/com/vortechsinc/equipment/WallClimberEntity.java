@@ -33,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public final class WallClimberEntity extends Entity {
+    public static final int UPGRADE_SLOT_COUNT = 4;
     public static final float WIDTH = 0.90F;
     public static final float DECK_HEIGHT = 0.90F;
     private static final double WALL_OFFSET = 0.46;
@@ -43,12 +44,14 @@ public final class WallClimberEntity extends Entity {
     private static final double MAX_TRANSFER_UP = 0.75;
     private static final double MAX_TRANSFER_HORIZONTAL = 2.0;
     public static final int BASE_MOVE_POWER_COST = 32;
+    private static final double DESCENT_MULTIPLIER = 3.0;
     public int currentMovePowerCost() { return BASE_MOVE_POWER_COST; }
     private static final int INPUT_TIMEOUT = 5;
 
     private Direction outward = Direction.NORTH;
     private @Nullable UUID owner;
     private ItemStack cell = ItemStack.EMPTY;
+    private final ItemStack[] upgrades = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
     private int drive;
     private long inputDeadline;
     private boolean waitingForNeutral = true;
@@ -95,6 +98,7 @@ public final class WallClimberEntity extends Entity {
         if (player.isSecondaryUseActive()) {
             ItemStack packed = VortechsInc.WALL_CLIMBER.toStack();
             PowerCells.install(packed, cell);
+            installUpgrades(packed, upgrades);
             if (!WallClimberItem.returnToInventory(player, packed)) {
                 status(player, "inventory_full");
                 return InteractionResult.FAIL;
@@ -180,21 +184,38 @@ public final class WallClimberEntity extends Entity {
             return;
         }
 
-        double dy = drive * STEP;
+        double dy = drive * STEP * (drive == WallClimberControl.DOWN && hasGravityUpgrade() ? DESCENT_MULTIPLIER : 1.0);
+        // Preserve collision and support checks at the original step size while
+        // applying the upgrade's greater total descent per game tick.
+        int substeps = (int) Math.ceil(Math.abs(dy) / STEP);
+        double substep = dy / substeps;
         if (!hasGrip(getY())) {
             stopWithStatus(rider, "support_lost");
-        } else if (!hasGrip(getY() + dy)
-                || !clear(sweepVertically(getBoundingBox(), dy), rider)
-                || !clear(sweepVertically(riderBox(rider, seat()), dy), rider)) {
+        } else if (!canMove(rider, substep, substeps)) {
             stopWithStatus(rider, "end_of_travel");
         } else if (!PowerCells.hasCharge(cell, currentMovePowerCost())) {
             stopWithStatus(rider, "low_power");
         } else {
-            // The cage and rider sweeps above validate the complete fixed-axis step.
-            setPos(getX(), getY() + dy, getZ());
-            positionRider(rider);
-            PowerCells.consume(cell, currentMovePowerCost());
+            // canMove validates and applies the complete fixed-axis movement in safe increments.
+            if (!(drive == WallClimberControl.DOWN && hasGravityUpgrade())) PowerCells.consume(cell, currentMovePowerCost());
         }
+    }
+
+    private boolean canMove(Player rider, double step, int count) {
+        double y = getY();
+        AABB cage = getBoundingBox();
+        AABB passenger = riderBox(rider, seat());
+        for (int i = 0; i < count; i++) {
+            double nextY = y + step;
+            if (!hasGrip(nextY) || !clear(sweepVertically(cage, step), rider)
+                    || !clear(sweepVertically(passenger, step), rider)) return false;
+            y = nextY;
+            cage = cage.move(0, step, 0);
+            passenger = passenger.move(0, step, 0);
+        }
+        setPos(getX(), y, getZ());
+        positionRider(rider);
+        return true;
     }
 
     private void stopWithStatus(Player rider, String reason) {
@@ -319,9 +340,28 @@ public final class WallClimberEntity extends Entity {
 
     ItemStack installedCell() { return cell.copy(); }
 
+    ItemStack installedUpgrade(int slot) { return upgrades[slot].copy(); }
+    boolean hasGravityUpgrade() {
+        for (ItemStack upgrade : upgrades) if (upgrade.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get())) return true;
+        return false;
+    }
+
     void setInstalledCell(ItemStack replacement) {
         if (!replacement.isEmpty() && (!PowerCells.compatible(replacement) || replacement.getCount() != 1)) return;
         cell = replacement.isEmpty() ? ItemStack.EMPTY : replacement.copy();
+    }
+
+    void setInstalledUpgrade(int slot, ItemStack replacement) {
+        if (!replacement.isEmpty() && (!replacement.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get()) || replacement.getCount() != 1)) return;
+        upgrades[slot] = replacement.isEmpty() ? ItemStack.EMPTY : replacement.copy();
+    }
+
+    private static void installUpgrades(ItemStack tool, ItemStack[] upgrades) {
+        var contents = net.minecraft.core.NonNullList.withSize(UPGRADE_SLOT_COUNT, ItemStack.EMPTY);
+        for (int i = 0; i < upgrades.length; i++) contents.set(i, upgrades[i]);
+        var packed = net.minecraft.world.item.component.ItemContainerContents.fromItems(contents);
+        if (packed.getSlots() == 0) tool.remove(VortechsInc.WALL_CLIMBER_UPGRADES.get());
+        else tool.set(VortechsInc.WALL_CLIMBER_UPGRADES.get(), packed);
     }
 
     void swapCell(Player player, InteractionHand hand) {
@@ -381,6 +421,7 @@ public final class WallClimberEntity extends Entity {
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
         output.store("outward", Direction.CODEC, outward);
         output.store("cell", ItemStack.OPTIONAL_CODEC, cell);
+        for (int i = 0; i < upgrades.length; i++) output.store("upgrade_" + i, ItemStack.OPTIONAL_CODEC, upgrades[i]);
     }
 
     @Override
@@ -389,6 +430,12 @@ public final class WallClimberEntity extends Entity {
         Direction saved = input.read("outward", Direction.CODEC).orElse(Direction.NORTH);
         outward = saved.getAxis().isHorizontal() ? saved : Direction.NORTH;
         cell = validCell(input.read("cell", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+        ItemStack legacyUpgrade = input.read("upgrade", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        for (int i = 0; i < upgrades.length; i++) {
+            ItemStack savedUpgrade = input.read("upgrade_" + i, ItemStack.OPTIONAL_CODEC).orElse(i == 0 ? legacyUpgrade : ItemStack.EMPTY);
+            if (!savedUpgrade.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get()) || savedUpgrade.getCount() != 1) savedUpgrade = ItemStack.EMPTY;
+            upgrades[i] = savedUpgrade;
+        }
         resetControls();
     }
 }

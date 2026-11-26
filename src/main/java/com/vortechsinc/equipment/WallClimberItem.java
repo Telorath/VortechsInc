@@ -33,6 +33,10 @@ public final class WallClimberItem extends Item {
 
         var climber = new WallClimberEntity(VortechsInc.WALL_CLIMBER_ENTITY.get(), level);
         climber.attach(wall, outward, player.getUUID(), PowerCells.installed(context.getItemInHand()));
+        var upgrades = net.minecraft.core.NonNullList.withSize(WallClimberEntity.UPGRADE_SLOT_COUNT, net.minecraft.world.item.ItemStack.EMPTY);
+        context.getItemInHand().getOrDefault(VortechsInc.WALL_CLIMBER_UPGRADES.get(),
+                net.minecraft.world.item.component.ItemContainerContents.EMPTY).copyInto(upgrades);
+        for (int i = 0; i < upgrades.size(); i++) climber.setInstalledUpgrade(i, upgrades.get(i));
         String placementFailure = climber.deploymentFailure(player);
         if (player.isSpectator() || player.isPassenger()
                 || !level.mayInteract(player, wall) || !level.mayInteract(player, wall.relative(outward))

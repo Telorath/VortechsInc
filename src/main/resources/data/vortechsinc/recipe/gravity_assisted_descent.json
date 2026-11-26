@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIS",
+    "GCG",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:slime_ball",
+    "I": "vortechsinc:iron_plate",
+    "G": "vortechsinc:iron_gear",
+    "C": "vortechsinc:copper_coil"
+  },
+  "result": {
+    "id": "vortechsinc:gravity_assisted_descent",
+    "count": 1
+  }
+}

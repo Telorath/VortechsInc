@@ -109,7 +109,7 @@ Hold forward to ascend and back to descend. The brake holds when you release the
 
 Press Sneak from the seat to exit onto a nearby landing. The climber stops at the last supported position at the cliff lip, where you can exit if the ledge is clear. Bring a spare cell if there is no landing along the route. Removing the wall puts the climber into a braked state until support is restored.
 
-Sneak-right-click the empty cage from a landing to pack it. The packed climber retains its cell. Sneak-use the packed item to remove the cell for charging. Only the player who deployed the climber can operate or pack it.
+Sneak-right-click the empty cage from a landing to pack it. The packed climber retains its cell and four upgrade slots; sneak-use it to manage both. Only the player who deployed the climber can operate or pack it.
 
 ## Develop and verify
 

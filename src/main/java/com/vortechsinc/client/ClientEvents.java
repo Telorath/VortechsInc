@@ -46,12 +46,8 @@ public final class ClientEvents {
                 menu::currentPowerCost,
                 () -> Math.max(1, com.vortechsinc.equipment.PowerCells.capacity(menu.cell.getItem(0))),
                 "screen.vortechsinc.chainsaw."));
-        event.<com.vortechsinc.equipment.WallClimberMenu, CellScreen<com.vortechsinc.equipment.WallClimberMenu>>register(VortechsInc.WALL_CLIMBER_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
-                () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
-                () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < menu.currentPowerCost() ? 2 : 1,
-                menu::currentPowerCost,
-                () -> Math.max(1, com.vortechsinc.equipment.PowerCells.capacity(menu.cell.getItem(0))),
-                "screen.vortechsinc.wall_climber."));
+        event.<com.vortechsinc.equipment.WallClimberMenu, WallClimberScreen>register(
+                VortechsInc.WALL_CLIMBER_MENU.get(), WallClimberScreen::new);
         event.register(VortechsInc.MACHINING_TABLE_MENU.get(), MachiningTableScreen::new);
         event.register(VortechsInc.CRUCIBLE_MENU.get(), CrucibleScreen::new);
         event.register(VortechsInc.FURNACE_MENU.get(), ElectricFurnaceScreen::new);
