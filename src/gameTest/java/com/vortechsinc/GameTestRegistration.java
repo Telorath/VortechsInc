@@ -24,7 +24,9 @@ public final class GameTestRegistration {
 
     private static final List<Test> TESTS = List.of(
             climberTest("wall_climber_brake_and_battery", WallClimberGameTests::brakeAndBattery),
+            climberTest("wall_climber_powered_movement_and_free_descent", WallClimberGameTests::poweredMovementAndFreeDescent),
             climberTest("wall_climber_terrain_contact", WallClimberGameTests::terrainContact),
+            climberTest("wall_climber_cardinal_acceleration", WallClimberGameTests::cardinalAcceleration),
             climberTest("wall_climber_clearance_and_landing", WallClimberGameTests::clearanceAndLanding),
             climberTest("wall_climber_ownership_and_storage", WallClimberGameTests::ownershipAndStorage),
             climberTest("wall_climber_input_timeout", WallClimberGameTests::inputTimeout),

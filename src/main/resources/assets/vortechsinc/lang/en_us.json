@@ -72,6 +72,8 @@
   "screen.vortechsinc.wall_climber.power_cost": "%s FE/move",
   "item.vortechsinc.gravity_assisted_descent": "Gravity-Assisted Descent",
   "tooltip.vortechsinc.gravity_assisted_descent": "3x descent speed · No energy cost while descending",
+  "item.vortechsinc.multi_wall_acceleration_module": "Multi-Wall Acceleration Module",
+  "tooltip.vortechsinc.multi_wall_acceleration_module": "+100% upward speed for each of 3 cardinal surfaces beside the climbed wall (up to 4x)",
   "tooltip.vortechsinc.charge": "%s / %s FE",
   "tooltip.vortechsinc.cell_tier": "Compatible power cell",
   "tooltip.vortechsinc.no_cell": "No power cell installed",

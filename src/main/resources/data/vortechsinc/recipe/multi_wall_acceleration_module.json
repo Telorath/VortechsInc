@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["BIB", "GCG", " B "],
+  "key": {
+    "B": "vortechsinc:blue_iron_ingot",
+    "I": "vortechsinc:blue_iron_gear",
+    "G": "vortechsinc:blue_iron_coil",
+    "C": "vortechsinc:blue_iron_motor"
+  },
+  "result": { "id": "vortechsinc:multi_wall_acceleration_module", "count": 1 }
+}

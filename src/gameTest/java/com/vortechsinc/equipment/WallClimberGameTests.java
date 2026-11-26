@@ -63,6 +63,23 @@ public final class WallClimberGameTests {
         h.succeed();
     }
 
+    public static void poweredMovementAndFreeDescent(GameTestHelper h) {
+        Player owner = setup(h);
+        WallClimberEntity cage = deploy(h, owner, 0);
+        board(h, cage, owner);
+        double start = cage.getY();
+        cage.control(owner, WallClimberControl.NEUTRAL);
+        step(cage, owner, WallClimberControl.UP);
+        h.assertTrue(cage.getY() == start, "Unpowered first movement press cannot move the climber");
+
+        cage.setInstalledUpgrade(0, VortechsInc.GRAVITY_ASSISTED_DESCENT.toStack());
+        cage.control(owner, WallClimberControl.NEUTRAL);
+        step(cage, owner, WallClimberControl.DOWN);
+        h.assertTrue(cage.getY() < start && savedCharge(h, cage) == 0,
+                "Gravity-assisted descent works with an empty cell at zero cost");
+        h.succeed();
+    }
+
     public static void terrainContact(GameTestHelper h) {
         Player owner = setup(h);
         h.setBlock(WALL, Blocks.COBBLESTONE);
@@ -71,6 +88,31 @@ public final class WallClimberGameTests {
         owner.setOnGround(true);
         WallClimberEntity cage = deploy(h, owner, 800);
         h.assertTrue(!cage.isRemoved(), "Cobblestone pillar accepts climber placement");
+        h.succeed();
+    }
+
+    public static void cardinalAcceleration(GameTestHelper h) {
+        Player owner = setup(h);
+        WallClimberEntity cage = deploy(h, owner, 800);
+        board(h, cage, owner);
+        cage.setInstalledUpgrade(0, VortechsInc.MULTI_WALL_ACCELERATION_MODULE.toStack());
+        cage.control(owner, WallClimberControl.NEUTRAL);
+
+        BlockPos cageColumn = WALL.south();
+        for (int y = 0; y < 3; y++) {
+            h.setBlock(WALL.east().above(y), Blocks.SANDSTONE);
+            h.setBlock(WALL.west().above(y), Blocks.SANDSTONE);
+        }
+        assertRise(h, cage, owner, 0.10, "A flat wall with diagonal blocks grants no speed bonus");
+
+        for (int y = 0; y < 3; y++) h.setBlock(cageColumn.east().above(y), Blocks.SANDSTONE);
+        assertRise(h, cage, owner, 0.20, "One cardinal wall adds one speed bonus");
+
+        for (int y = 0; y < 3; y++) {
+            h.setBlock(cageColumn.west().above(y), Blocks.SANDSTONE);
+            h.setBlock(cageColumn.south().above(y), Blocks.SANDSTONE);
+        }
+        assertRise(h, cage, owner, 0.40, "All four cardinal walls count, including the support wall");
         h.succeed();
     }
 
@@ -204,6 +246,14 @@ public final class WallClimberGameTests {
     private static void step(WallClimberEntity cage, Player owner, byte action) {
         cage.control(owner, action);
         cage.tick();
+    }
+
+    private static void assertRise(GameTestHelper h, WallClimberEntity cage, Player owner, double expected,
+            String message) {
+        double start = cage.getY();
+        step(cage, owner, WallClimberControl.UP);
+        double rise = cage.getY() - start;
+        h.assertTrue(Math.abs(rise - expected) < 1e-7, message + " (moved " + rise + " blocks)");
     }
 
     private static ItemStack chargedCell(int charge) {

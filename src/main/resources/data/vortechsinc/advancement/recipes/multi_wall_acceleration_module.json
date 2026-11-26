@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_blue_iron_components": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": ["vortechsinc:blue_iron_gear"] },
+          { "items": ["vortechsinc:blue_iron_coil"] },
+          { "items": ["vortechsinc:blue_iron_motor"] }
+        ]
+      }
+    }
+  },
+  "requirements": [["has_blue_iron_components"]],
+  "rewards": { "recipes": ["vortechsinc:multi_wall_acceleration_module"] }
+}

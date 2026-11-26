@@ -57,11 +57,11 @@ public final class WallClimberMenu extends AbstractContainerMenu {
             }
             @Override public ItemStack removeItemNoUpdate(int slot) { return removeItem(slot, 1); }
             @Override public void setItem(int slot, ItemStack stack) {
-                if (!stillValid(inventory.player) || !stack.isEmpty() && !stack.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get())) return;
+                if (!stillValid(inventory.player) || !stack.isEmpty() && !isClimberUpgrade(stack)) return;
                 saveUpgrade(slot, stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1));
                 super.setChanged();
             }
-            @Override public boolean canPlaceItem(int slot, ItemStack stack) { return stack.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get()); }
+            @Override public boolean canPlaceItem(int slot, ItemStack stack) { return isClimberUpgrade(stack); }
         };
         this.cell = new SimpleContainer(1) {
             @Override public ItemStack getItem(int slot) {
@@ -102,6 +102,11 @@ public final class WallClimberMenu extends AbstractContainerMenu {
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));
     }
 
+    private static boolean isClimberUpgrade(ItemStack stack) {
+        return stack.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get())
+                || stack.is(VortechsInc.MULTI_WALL_ACCELERATION_MODULE.get());
+    }
+
     @Override public boolean stillValid(Player player) {
         if (!player.isAlive()) return false;
         if (climber != null) return !climber.isRemoved() && player.level().getEntity(climber.getId()) == climber
@@ -134,7 +139,7 @@ public final class WallClimberMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem(), original = stack.copy();
         if (index < 5) { if (!moveItemStackTo(stack, 5, 41, true)) return ItemStack.EMPTY; }
         else if (PowerCells.CELL_INPUT_RULE.accepts(stack)) { if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY; }
-        else if (stack.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get())) { if (!moveItemStackTo(stack, 1, 5, false)) return ItemStack.EMPTY; }
+        else if (isClimberUpgrade(stack)) { if (!moveItemStackTo(stack, 1, 5, false)) return ItemStack.EMPTY; }
         else if (index < 32) { if (!moveItemStackTo(stack, 32, 41, false)) return ItemStack.EMPTY; }
         else if (!moveItemStackTo(stack, 1, 32, false)) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();

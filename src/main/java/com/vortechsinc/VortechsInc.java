@@ -84,6 +84,7 @@ public final class VortechsInc {
             "wall_climber_upgrades", () -> DataComponentType.<ItemContainerContents>builder()
                     .persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC).build());
     public static final DeferredItem<Item> GRAVITY_ASSISTED_DESCENT = ITEMS.registerSimpleItem("gravity_assisted_descent");
+    public static final DeferredItem<Item> MULTI_WALL_ACCELERATION_MODULE = ITEMS.registerSimpleItem("multi_wall_acceleration_module");
     public static final DeferredItem<Item> RED_COPPER_CARTRIDGE = ITEMS.registerSimpleItem("red_copper_cartridge");
     public static final DeferredItem<RedCopperRevolverItem> RED_COPPER_REVOLVER = ITEMS.register("red_copper_revolver", key ->
             new RedCopperRevolverItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
@@ -268,6 +269,7 @@ public final class VortechsInc {
                     out.accept(RED_COPPER_CARTRIDGE); out.accept(RED_COPPER_REVOLVER);
                     out.accept(WALL_CLIMBER);
                     out.accept(GRAVITY_ASSISTED_DESCENT);
+                    out.accept(MULTI_WALL_ACCELERATION_MODULE);
                     out.accept(CRUCIBLE_FRAME_ITEM); out.accept(CRUCIBLE_CONTROLLER_ITEM); out.accept(BLUE_IRON_INGOT);
                 }).build());
         TABS.register(bus);

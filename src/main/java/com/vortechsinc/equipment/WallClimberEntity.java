@@ -184,20 +184,24 @@ public final class WallClimberEntity extends Entity {
             return;
         }
 
-        double dy = drive * STEP * (drive == WallClimberControl.DOWN && hasGravityUpgrade() ? DESCENT_MULTIPLIER : 1.0);
+        double dy = drive * STEP * (drive == WallClimberControl.DOWN
+                ? (hasGravityUpgrade() ? DESCENT_MULTIPLIER : 1.0)
+                : upwardMultiplier());
         // Preserve collision and support checks at the original step size while
         // applying the upgrade's greater total descent per game tick.
         int substeps = (int) Math.ceil(Math.abs(dy) / STEP);
         double substep = dy / substeps;
-        if (!hasGrip(getY())) {
+        int moveCost = drive == WallClimberControl.DOWN && hasGravityUpgrade()
+                ? 0 : currentMovePowerCost();
+        if (!PowerCells.hasCharge(cell, moveCost)) {
+            stopWithStatus(rider, "low_power");
+        } else if (!hasGrip(getY())) {
             stopWithStatus(rider, "support_lost");
         } else if (!canMove(rider, substep, substeps)) {
             stopWithStatus(rider, "end_of_travel");
-        } else if (!PowerCells.hasCharge(cell, currentMovePowerCost())) {
-            stopWithStatus(rider, "low_power");
         } else {
             // canMove validates and applies the complete fixed-axis movement in safe increments.
-            if (!(drive == WallClimberControl.DOWN && hasGravityUpgrade())) PowerCells.consume(cell, currentMovePowerCost());
+            if (moveCost > 0) PowerCells.consume(cell, moveCost);
         }
     }
 
@@ -228,6 +232,38 @@ public final class WallClimberEntity extends Entity {
         // against block collision shapes; block occupancy alone rejects partial
         // terrain (stairs, slabs, fences) where the roller still has support.
         return hasRollerGrip(y + LOWER_ROLLER) && hasRollerGrip(y + UPPER_ROLLER);
+    }
+
+    private double upwardMultiplier() {
+        if (!hasUpgrade(VortechsInc.MULTI_WALL_ACCELERATION_MODULE.get())) return 1.0;
+        int additionalWalls = 0;
+        // The support wall accounts for the base speed. Check the other
+        // cardinal neighbors from the climber's own column.
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (direction == outward.getOpposite()) continue;
+            if (hasAdjacentWall(direction, LOWER_ROLLER)
+                    && hasAdjacentWall(direction, UPPER_ROLLER)) additionalWalls++;
+        }
+        return 1.0 + additionalWalls;
+    }
+
+    private boolean hasAdjacentWall(Direction direction, double rollerY) {
+        Vec3 heightSample = position().add(0, rollerY, 0);
+        BlockPos pos = BlockPos.containing(heightSample).relative(direction);
+        if (!level().isInWorldBounds(pos) || !level().hasChunkAt(pos)) return false;
+        BlockState state = level().getBlockState(pos);
+        if (!state.getFluidState().isEmpty()) return false;
+        double nearFace = direction.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 0.0 : 1.0;
+        Vec3 local = heightSample.subtract(pos.getX(), pos.getY(), pos.getZ()).with(direction.getAxis(), nearFace);
+        return state.getCollisionShape(level(), pos).toAabbs().stream().anyMatch(shape ->
+                local.x >= shape.minX && local.x <= shape.maxX
+                        && local.y >= shape.minY && local.y <= shape.maxY
+                        && local.z >= shape.minZ && local.z <= shape.maxZ);
+    }
+
+    private boolean hasUpgrade(net.minecraft.world.item.Item item) {
+        for (ItemStack upgrade : upgrades) if (upgrade.is(item)) return true;
+        return false;
     }
 
     private boolean hasRollerGrip(double rollerY) {
@@ -341,10 +377,7 @@ public final class WallClimberEntity extends Entity {
     ItemStack installedCell() { return cell.copy(); }
 
     ItemStack installedUpgrade(int slot) { return upgrades[slot].copy(); }
-    boolean hasGravityUpgrade() {
-        for (ItemStack upgrade : upgrades) if (upgrade.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get())) return true;
-        return false;
-    }
+    boolean hasGravityUpgrade() { return hasUpgrade(VortechsInc.GRAVITY_ASSISTED_DESCENT.get()); }
 
     void setInstalledCell(ItemStack replacement) {
         if (!replacement.isEmpty() && (!PowerCells.compatible(replacement) || replacement.getCount() != 1)) return;
@@ -352,7 +385,8 @@ public final class WallClimberEntity extends Entity {
     }
 
     void setInstalledUpgrade(int slot, ItemStack replacement) {
-        if (!replacement.isEmpty() && (!replacement.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get()) || replacement.getCount() != 1)) return;
+        if (!replacement.isEmpty() && ((!replacement.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get())
+                && !replacement.is(VortechsInc.MULTI_WALL_ACCELERATION_MODULE.get())) || replacement.getCount() != 1)) return;
         upgrades[slot] = replacement.isEmpty() ? ItemStack.EMPTY : replacement.copy();
     }
 
@@ -433,7 +467,8 @@ public final class WallClimberEntity extends Entity {
         ItemStack legacyUpgrade = input.read("upgrade", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         for (int i = 0; i < upgrades.length; i++) {
             ItemStack savedUpgrade = input.read("upgrade_" + i, ItemStack.OPTIONAL_CODEC).orElse(i == 0 ? legacyUpgrade : ItemStack.EMPTY);
-            if (!savedUpgrade.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get()) || savedUpgrade.getCount() != 1) savedUpgrade = ItemStack.EMPTY;
+            if ((!savedUpgrade.is(VortechsInc.GRAVITY_ASSISTED_DESCENT.get())
+                    && !savedUpgrade.is(VortechsInc.MULTI_WALL_ACCELERATION_MODULE.get())) || savedUpgrade.getCount() != 1) savedUpgrade = ItemStack.EMPTY;
             upgrades[i] = savedUpgrade;
         }
         resetControls();
