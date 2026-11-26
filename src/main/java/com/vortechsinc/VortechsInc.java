@@ -66,6 +66,11 @@ public final class VortechsInc {
             RECIPE_SERIALIZERS.register("crucible", () -> CrucibleRecipe.SERIALIZER);
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_CHARGE = COMPONENTS.register("cell_charge",
             () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, Integer.MAX_VALUE)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final java.util.function.Supplier<DataComponentType<Integer>> FLASHLIGHT_DRAIN_REMAINDER = COMPONENTS.register("flashlight_drain_remainder",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.intRange(0, FlashlightItem.TARGET_TICKS - 1))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final java.util.function.Supplier<DataComponentType<Boolean>> FLASHLIGHT_ON = COMPONENTS.register("flashlight_on",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
     public static final java.util.function.Supplier<DataComponentType<Long>> CELL_TRANSFER_TICK = COMPONENTS.register("cell_transfer_tick",
             () -> DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
     public static final java.util.function.Supplier<DataComponentType<Integer>> CELL_TRANSFER_USED = COMPONENTS.register("cell_transfer_used",
@@ -92,6 +97,8 @@ public final class VortechsInc {
             new Item.Properties().sword(ToolMaterial.IRON, 3.0F, -2.4F).setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredItem<WallClimberItem> WALL_CLIMBER = ITEMS.register("portable_wall_climber", key ->
             new WallClimberItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
+    public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.register("red_copper_flashlight", key ->
+            new FlashlightItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, key))));
     public static final DeferredHolder<EntityType<?>, EntityType<WallClimberEntity>> WALL_CLIMBER_ENTITY =
             WORLD_ENTITIES.register("portable_wall_climber", key ->
                     EntityType.Builder.of(WallClimberEntity::new, MobCategory.MISC)
@@ -128,6 +135,8 @@ public final class VortechsInc {
     public static final DeferredHolder<MenuType<?>, MenuType<WallClimberMenu>> WALL_CLIMBER_MENU = MENUS.register(
             "portable_wall_climber", () -> IMenuTypeExtension.create((id, inv, data) ->
                     new WallClimberMenu(id, inv, data.readByte(), data.readVarInt())));
+    public static final DeferredHolder<MenuType<?>, MenuType<FlashlightMenu>> FLASHLIGHT_MENU = MENUS.register(
+            "red_copper_flashlight", () -> IMenuTypeExtension.create((id, inv, data) -> new FlashlightMenu(id, inv, data.readVarInt())));
     public static final DeferredItem<Item> BLEND = ITEMS.registerSimpleItem("red_copper_blend");
     public static final DeferredItem<Item> REDSTONE_CAKED_RAW_COPPER = ITEMS.registerSimpleItem("redstone_caked_raw_copper");
     public static final DeferredItem<Item> INGOT = ITEMS.registerSimpleItem("red_copper_ingot");
@@ -235,6 +244,7 @@ public final class VortechsInc {
     }
 
     public VortechsInc(IEventBus bus) {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(FlashlightItem::tick);
         COMPONENTS.register(bus);
         WORLD_ENTITIES.register(bus);
         bus.addListener(WallClimberControl::register);
@@ -247,7 +257,7 @@ public final class VortechsInc {
                     out.accept(FURNACE_ITEM); out.accept(GRINDER_ITEM); out.accept(GENERATOR_ITEM); out.accept(CABLE_ITEM);
                     out.accept(BATTERY_BANK_ITEM); out.accept(STEAM_UPGRADE_KIT);
                     out.accept(WATER_COLLECTOR_ITEM); out.accept(FLUID_PIPE_ITEM); out.accept(BLUE_IRON_TANK_ITEM);
-                    out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(CHARGER_ITEM);
+                    out.accept(POWER_CELL); out.accept(DRILL); out.accept(CHAINSAW); out.accept(FLASHLIGHT); out.accept(CHARGER_ITEM);
                     out.accept(BLUE_IRON_POWER_CELL);
                     out.accept(BLUE_IRON_CHARGER_ITEM);
                     out.accept(BLUE_IRON_MOTOR); out.accept(DIAMOND_DRILL_HEAD); out.accept(ARCANA_MODULE);

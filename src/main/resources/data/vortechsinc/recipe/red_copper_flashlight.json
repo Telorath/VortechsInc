@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G",
+    "RR",
+    " D"
+  ],
+  "key": {
+    "G": "minecraft:glass_pane",
+    "R": "vortechsinc:red_copper_ingot",
+    "D": "minecraft:redstone"
+  },
+  "result": {
+    "id": "vortechsinc:red_copper_flashlight",
+    "count": 1
+  }
+}

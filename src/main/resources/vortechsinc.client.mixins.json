@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.vortechsinc.client.mixin",
+  "client": ["FlashlightUseMixin", "SpotlightPipelineCacheMixin", "SpotlightShaderSourceMixin", "WorldSpotlightMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

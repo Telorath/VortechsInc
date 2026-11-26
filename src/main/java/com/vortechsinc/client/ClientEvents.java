@@ -1,6 +1,8 @@
 package com.vortechsinc.client;
 
 import com.vortechsinc.VortechsInc;
+import com.vortechsinc.equipment.FlashlightMenu;
+import com.vortechsinc.equipment.PowerCells;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -16,6 +18,13 @@ public final class ClientEvents {
         var climber = new WallClimberClient();
         NeoForge.EVENT_BUS.addListener(climber::movementInput);
         NeoForge.EVENT_BUS.addListener(climber::tick);
+        NeoForge.EVENT_BUS.addListener(FlashlightUseInput::key);
+        NeoForge.EVENT_BUS.addListener(FlashlightUseInput::endTick);
+        bus.addListener(WorldSpotlight::registerPipelines);
+        bus.addListener(WorldSpotlight::registerModifier);
+        var flashlights = new FlashlightVisuals();
+        NeoForge.EVENT_BUS.addListener(flashlights::extract);
+        NeoForge.EVENT_BUS.addListener(flashlights::submit);
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -28,6 +37,9 @@ public final class ClientEvents {
                 () -> Math.max(1, com.vortechsinc.equipment.PowerCells.capacity(menu.slots.get(0).getItem())), "screen.vortechsinc.charger."));
         event.register(VortechsInc.BLUE_IRON_CHARGER_MENU.get(), BlueIronChargingStationScreen::new);
         event.register(VortechsInc.DRILL_MENU.get(), DrillScreen::new);
+        event.<FlashlightMenu, CellScreen<FlashlightMenu>>register(VortechsInc.FLASHLIGHT_MENU.get(), (menu, inv, title) ->
+                new CellScreen<>(menu, inv, title, () -> PowerCells.charge(menu.cell.getItem(0)),
+                        menu::status, () -> 0, () -> PowerCells.capacity(menu.cell.getItem(0)), "screen.vortechsinc.flashlight."));
         event.<com.vortechsinc.equipment.ChainsawMenu, CellScreen<com.vortechsinc.equipment.ChainsawMenu>>register(VortechsInc.CHAINSAW_MENU.get(), (menu, inv, title) -> new CellScreen<>(menu, inv, title,
                 () -> com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)),
                 () -> menu.cell.getItem(0).isEmpty() ? 0 : com.vortechsinc.equipment.PowerCells.charge(menu.cell.getItem(0)) < menu.currentPowerCost() ? 2 : 1,

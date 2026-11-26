@@ -6,6 +6,8 @@ import com.vortechsinc.power.*;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.GameType;
@@ -29,6 +31,80 @@ public final class EquipmentGameTests {
         var p = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.nameUUIDFromBytes(name.getBytes(java.nio.charset.StandardCharsets.UTF_8)), name));
         p.getInventory().clearContent(); p.setGameMode(GameType.SURVIVAL);
         p.setPos(net.minecraft.world.phys.Vec3.atCenterOf(h.absolutePos(POS))); return p;
+    }
+    public static void flashlightHandsAndCells(GameTestHelper h) {
+        var player = player(h, "FlashlightTest");
+        var inventory = player.getInventory();
+        inventory.setSelectedSlot(0);
+        ItemStack lamp = VortechsInc.FLASHLIGHT.toStack();
+        ItemStack red = cell(1000);
+        PowerCells.install(lamp, red);
+        inventory.setItem(0, lamp);
+        var tick = new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player);
+        var item = VortechsInc.FLASHLIGHT.get();
+        int blockLight = h.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, h.absolutePos(POS));
+        item.use(h.getLevel(), player, InteractionHand.MAIN_HAND);
+        h.assertTrue(FlashlightItem.emittingHand(player) == InteractionHand.MAIN_HAND, "Main hand toggles on");
+        FlashlightItem.tick(tick);
+        int charge = PowerCells.charge(PowerCells.installed(lamp));
+        h.assertTrue(charge < 1000, "An active main hand lamp consumes charge");
+
+        inventory.setItem(0, ItemStack.EMPTY);
+        inventory.setItem(9, lamp);
+        FlashlightItem.tick(tick);
+        h.assertTrue(FlashlightItem.emittingHand(player) == null && PowerCells.charge(PowerCells.installed(lamp)) == charge,
+                "Stored lamp retains the switch state without emitting or draining");
+        h.assertTrue(h.getLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, h.absolutePos(POS)) == blockLight,
+                "Toggling and emitting do not alter block light");
+
+        ItemStack restored = GameTestSupport.copy(lamp, h.getLevel().registryAccess());
+        h.assertTrue(ItemStack.isSameItemSameComponents(lamp, restored) && FlashlightItem.isOn(restored),
+                "The cell, switch, and fractional charge survive serialization");
+        inventory.setItem(9, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, restored);
+        item.use(h.getLevel(), player, InteractionHand.OFF_HAND);
+        h.assertTrue(FlashlightItem.emittingHand(player) == null, "Offhand toggles off");
+        item.use(h.getLevel(), player, InteractionHand.OFF_HAND);
+        FlashlightItem.tick(tick);
+        h.assertTrue(FlashlightItem.emittingHand(player) == InteractionHand.OFF_HAND
+                && PowerCells.charge(PowerCells.installed(restored)) < charge, "Offhand toggles on and draws power");
+
+        var menu = new FlashlightMenu(1, inventory, Inventory.SLOT_OFFHAND);
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        h.assertTrue(PowerCells.charge(menu.getCarried()) > 0 && PowerCells.installed(restored).isEmpty()
+                && !FlashlightItem.isOn(restored), "Removing a cell preserves its charge and switches the lamp off");
+        ItemStack blue = VortechsInc.BLUE_IRON_POWER_CELL.toStack();
+        PowerCells.setCharge(blue, 1);
+        menu.setCarried(blue);
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        h.assertTrue(!FlashlightItem.isOn(restored) && PowerCells.installed(restored).is(VortechsInc.BLUE_IRON_POWER_CELL.get()),
+                "Blue Iron fits in the same slot and does not restart the lamp");
+        item.use(h.getLevel(), player, InteractionHand.OFF_HAND);
+        FlashlightItem.tick(tick);
+        h.assertTrue(!FlashlightItem.isOn(restored) && !restored.isDamageableItem()
+                && PowerCells.charge(PowerCells.installed(restored)) == 0, "Depletion switches off without damaging the item");
+        h.succeed();
+    }
+
+    public static void flashlightRuntime(GameTestHelper h) {
+        var player = player(h, "LampRuntime");
+        var tick = new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(player);
+        int referenceCapacity = VortechsInc.POWER_CELL.get().capacity();
+        for (ItemStack cell : java.util.List.of(VortechsInc.POWER_CELL.toStack(), VortechsInc.BLUE_IRON_POWER_CELL.toStack())) {
+            int capacity = PowerCells.capacity(cell);
+            PowerCells.setCharge(cell, capacity);
+            ItemStack lamp = VortechsInc.FLASHLIGHT.toStack();
+            PowerCells.install(lamp, cell);
+            player.setItemInHand(InteractionHand.MAIN_HAND, lamp);
+            VortechsInc.FLASHLIGHT.get().use(h.getLevel(), player, InteractionHand.MAIN_HAND);
+            int expectedTicks = (int) Math.ceil((double) capacity * FlashlightItem.TARGET_TICKS / referenceCapacity);
+            for (int count = 1; count < expectedTicks; count++) FlashlightItem.tick(tick);
+            h.assertTrue(FlashlightItem.isOn(lamp), "A full cell still emits on its last funded tick");
+            FlashlightItem.tick(tick);
+            h.assertTrue(!FlashlightItem.isOn(lamp) && PowerCells.charge(PowerCells.installed(lamp)) == 0,
+                    "A full cell depletes on tick " + expectedTicks);
+        }
+        h.succeed();
     }
     public static void cellStatesAndEnergyCapability(GameTestHelper h) {
         ItemStack empty = cell(0), full = cell(PowerCells.CAPACITY), partial = cell(1);
